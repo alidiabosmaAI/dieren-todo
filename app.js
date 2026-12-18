@@ -1,5 +1,5 @@
-import { ANIMALS } from './animals.js?v=202612182133';
-import { createStore, chooseLocal } from './store.js?v=202612182133';
+import { ANIMALS } from './animals.js?v=202612182136';
+import { createStore, chooseLocal } from './store.js?v=202612182136';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -468,7 +468,7 @@ function celebrate(from, xp, bonus, newFriend = -1) {
   }
   setTimeout(() => { const m = $('#meadow .cv'); if (m) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }, 350);
 }
-// Subtaak af: het dier krijgt een snoepje (wortel, appel of aardbei).
+// Subtaak af: het dier krijgt een snoepje (wortel, mango of aardbei).
 function snackSound() {
   if (S.stats.sound === false) return;
   try {

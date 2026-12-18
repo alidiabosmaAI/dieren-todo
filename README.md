@@ -103,7 +103,7 @@ Voorbeeld: `mail Jan over rooster morgen !1 15m`
 ### Rustige hulp om bij te blijven
 - **Mijn dag:** tik op het sterretje bij een taak. Kies er liefst niet meer dan 3.
 - **Focus:** je ziet één taak tegelijk. Met **Start 10 minuten** begin je gewoon even. Alleen al beginnen geeft XP.
-- **Subtaken:** knip een grote taak op in kleine stappen. Ze staan onder de taak in de lijst. Rond je een subtaak af, dan krijgt je dier een snoepje: de cavia een wortel, de olifant een appel en de schildpad een aardbei. Het nieuwe dier in de wei krijg je pas als de hele taak af is.
+- **Subtaken:** knip een grote taak op in kleine stappen. Ze staan onder de taak in de lijst. Rond je een subtaak af, dan krijgt je dier een snoepje: de cavia een wortel, de olifant een mango en de schildpad een aardbei. Het nieuwe dier in de wei krijg je pas als de hele taak af is.
 - **Snelle klusjes:** kies bij sorteren "Alleen snelle klusjes" voor taken van 15 minuten of minder.
 - **Uitgelopen taken** worden niet rood. Je krijgt een rustige melding met één knop om ze naar vandaag of morgen te zetten.
 - **Rustdag:** één dag per week overslaan mag. Je reeks loopt dan gewoon door.

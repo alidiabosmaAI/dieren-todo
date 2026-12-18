@@ -110,7 +110,7 @@ const schildpadGeluid = ac => chime(ac, [440, 660], 'triangle', .25);
 
 /* ---------- snoepjes voor een afgeronde subtaak ---------- */
 const WORTEL = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 9c3 1 5 3 5 5L13 36c-2 1-4-1-3-3z" fill="#f28a1e"/><path d="M17 24l4 2M20 19l4 2M14 29l3 1.5" stroke="#c9660c" stroke-width="1.6" stroke-linecap="round"/><path d="M28 10c-1-4 0-7 2-8 0 3 1 5 2 7M30 11c2-3 5-4 7-3-2 2-4 3-6 4M29 10c-3-2-4-5-3-7 2 1 3 4 4 6" fill="#4aa63a"/></svg>';
-const APPEL = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 12c-4-3-14-2-14 9 0 9 6 16 10 16 2 0 3-1 4-1s2 1 4 1c4 0 10-7 10-16 0-11-10-12-14-9z" fill="#e5483f"/><path d="M12 18c-1 2-1 5 0 7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/><path d="M20 12c0-3 1-6 3-8" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M22 8c3-3 7-3 9-1-3 3-6 3-9 1z" fill="#4aa63a"/></svg>';
+const MANGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f2542d"/><stop offset=".5" stop-color="#ffb020"/><stop offset="1" stop-color="#8cc63f"/></linearGradient></defs><g transform="rotate(-28 20 21)"><path d="M3 22c0-6 5-10 12-10 4 0 6 2 10 2 6 0 12 1 12 7 0 7-9 11-19 11C9 32 3 28 3 22z" fill="url(#mg)"/><path d="M8 25c3 3 8 4 13 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".45"/></g><path d="M31 11l2-3" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/><path d="M33 8c2-3 6-3 7-1-2 2-5 2-7 1z" fill="#3f9a36"/></svg>';
 const AARDBEI = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 15c0-3 5-5 12-5s12 2 12 5c0 9-7 20-12 22C15 35 8 24 8 15z" fill="#e8364a"/><g fill="#ffe08a"><circle cx="14" cy="18" r="1.1"/><circle cx="20" cy="16" r="1.1"/><circle cx="26" cy="18" r="1.1"/><circle cx="17" cy="24" r="1.1"/><circle cx="23" cy="24" r="1.1"/><circle cx="20" cy="30" r="1.1"/></g><path d="M20 12l-7-5 4 6-7 0 8 3zM20 12l7-5-4 6 7 0-8 3z" fill="#3f9a36"/><path d="M20 12V5" stroke="#3f9a36" stroke-width="2" stroke-linecap="round"/></svg>';
 
 export const ANIMALS = {
@@ -136,7 +136,7 @@ export const ANIMALS = {
     colors: { band: 'light-dark(#2f8ed6,#174c7a)', band2: 'light-dark(#79c1f0,#1f6399)', ground: 'light-dark(#e0b45a,#8a6a2c)' },
     titles: ['Babyolifant', 'Pinda-eter', 'Flapoor', 'Stapper', 'Kuddevriend', 'Modderbader', 'Slimme olifant', 'Bananenplukker', 'Grote stapper', 'Savannewandelaar', 'Kuddeleider', 'Wijze olifant', 'Reuzenstapper', 'Savannekoning', 'Olifantenlegende'],
     draw: olifant, sound: olifantGeluid,
-    treat: { name: 'een appel', svg: APPEL, crumb: '#fff3d6' }, mouth: [.9, .86],
+    treat: { name: 'een mango', svg: MANGO, crumb: '#ffb020' }, mouth: [.9, .86],
     say: {
       sleep: 'Zzz… maak me wakker door een taak af te ronden.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Onderweg komen er olifanten bij.`,
