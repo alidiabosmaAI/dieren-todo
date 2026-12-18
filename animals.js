@@ -110,7 +110,7 @@ const schildpadGeluid = ac => chime(ac, [440, 660], 'triangle', .25);
 
 
 /* ---------- panda ---------- */
-const PANDAS = [['#1f1f22', '#fbfaf6']];
+const PANDAS = [['#1f1f22', '#fbfaf6'], ['#e58fb0', '#fff3f7'], ['#4a4f5a', '#ffffff'], ['#1f1f22', '#ffe3ec'], ['#2f3d5c', '#ffffff'], ['#2a2730', '#fff6e0']];
 let clipNo = 0;
 function pandaEye(mood, x, y) {
   if (mood === 'sleep') return `<path d="M${x - 4} ${y + 1}q4 3 8 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
@@ -139,6 +139,7 @@ function panda(i, mood) {
   <ellipse cx="114" cy="41.5" rx="3.2" ry="2.3" fill="${k}"/>
   ${mouth}
   <circle cx="96" cy="46" r="3.6" fill="#ff8fab" opacity="${mood === 'sleep' ? 0 : .5}"/>
+  ${i % PANDAS.length === 1 ? '<g transform="translate(104 14)"><circle cx="0" cy="-4" r="3" fill="#ffb3c9"/><circle cx="4" cy="0" r="3" fill="#ffb3c9"/><circle cx="0" cy="4" r="3" fill="#ffb3c9"/><circle cx="-4" cy="0" r="3" fill="#ffb3c9"/><circle r="2.4" fill="#ffd23f"/></g>' : ''}
   ${extra}</svg>`;
 }
 const pandaGeluid = ac => chime(ac, [330, 392, 494], 'sine', .3);
