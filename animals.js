@@ -110,7 +110,7 @@ const schildpadGeluid = ac => chime(ac, [440, 660], 'triangle', .25);
 
 
 /* ---------- panda ---------- */
-const PANDAS = [['#1f1f22', '#fbfaf6'], ['#5a3d2b', '#f3e6d4'], ['#2a2730', '#ffffff'], ['#1f1f22', '#fde8ee'], ['#33302c', '#f4f1e8'], ['#4a3228', '#fbf3e6']];
+const PANDAS = [['#1f1f22', '#fbfaf6']];
 let clipNo = 0;
 function pandaEye(mood, x, y) {
   if (mood === 'sleep') return `<path d="M${x - 4} ${y + 1}q4 3 8 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
@@ -182,7 +182,7 @@ const WORTEL = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 9c3 1 5
 const MANGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1=".9" x2="1" y2=".2"><stop offset="0" stop-color="#ffd21f"/><stop offset=".5" stop-color="#f58a1f"/><stop offset="1" stop-color="#d42a33"/></linearGradient></defs><path d="M30 12c6 1 9 7 8 14-1 7-8 11-17 11-8 0-15-3-16-8-1-4 3-6 7-9 4-3 7-9 18-8z" fill="url(#mg)"/><ellipse cx="17" cy="21" rx="5" ry="2.6" fill="#fff" opacity=".35" transform="rotate(-25 17 21)"/><path d="M30.5 11c-4-6-15-7-22 3 7-3 15-4 22-3z" fill="#4c9a2a"/><path d="M30 11c-7-2-14-1-20 2" stroke="#8cc63f" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M30 12l1.5-3" stroke="#3f7a1f" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const AARDBEI = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 15c0-3 5-5 12-5s12 2 12 5c0 9-7 20-12 22C15 35 8 24 8 15z" fill="#e8364a"/><g fill="#ffe08a"><circle cx="14" cy="18" r="1.1"/><circle cx="20" cy="16" r="1.1"/><circle cx="26" cy="18" r="1.1"/><circle cx="17" cy="24" r="1.1"/><circle cx="23" cy="24" r="1.1"/><circle cx="20" cy="30" r="1.1"/></g><path d="M20 12l-7-5 4 6-7 0 8 3zM20 12l7-5-4 6 7 0-8 3z" fill="#3f9a36"/><path d="M20 12V5" stroke="#3f9a36" stroke-width="2" stroke-linecap="round"/></svg>';
 
-const BAMBOE = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="16" y="3" width="7" height="35" rx="3" fill="#6cbf3f"/><rect x="18" y="4" width="2" height="33" rx="1" fill="#a3dc6f" opacity=".8"/><path d="M15.5 13h8M15.5 24h8M15.5 33h8" stroke="#3f8a26" stroke-width="2" stroke-linecap="round"/><path d="M23 12c5-5 11-6 15-4-4 3-9 5-15 5zM23 23c6-2 11 0 13 3-5 0-9-1-13-2zM16 18c-5-4-10-4-14-2 4 3 9 3 14 3z" fill="#4fae34"/></svg>';
+const BAMBOE = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M30 17c3-7 8-10 10-10-1 4-4 8-10 10zM31 24c4 1 8 5 8 9-4-1-7-4-8-9z" fill="#4fae34"/><rect x="0" y="17" width="34" height="7" rx="3" fill="#6cbf3f"/><rect x="1" y="18.5" width="32" height="1.8" rx="1" fill="#a3dc6f" opacity=".8"/><path d="M11 16.5v8M23 16.5v8" stroke="#3f8a26" stroke-width="2" stroke-linecap="round"/></svg>';
 const VIS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20c5-8 16-10 24-4l7-6v20l-7-6c-8 6-19 4-24-4z" fill="#5fa8e0"/><path d="M10 22c5 4 13 5 19 1" stroke="#3f7fb8" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M16 14c3 3 3 9 0 12" stroke="#8cc8f2" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="11.5" cy="18" r="1.8" fill="#1b2a3a"/><circle cx="12" cy="17.5" r=".6" fill="#fff"/></svg>';
 
 export const ANIMALS = {
@@ -240,7 +240,7 @@ export const ANIMALS = {
     colors: { band: 'light-dark(#3f9a52,#1f5a2c)', band2: 'light-dark(#9fd88a,#2e7a3c)', ground: 'light-dark(#7fbf4f,#3c6e28)' },
     titles: ['Babypanda', 'Bamboeknabbelaar', 'Koprolletje', 'Boomklimmer', 'Luie panda', 'Bamboebaas', 'Knuffelpanda', 'Bergwandelaar', 'Bamboekenner', 'Rollebolkampioen', 'Mistbosverkenner', 'Wijze panda', 'Grote panda', 'Bamboekoning', 'Pandalegende'],
     draw: panda, sound: pandaGeluid,
-    treat: { name: 'een stukje bamboe', svg: BAMBOE, crumb: '#6cbf3f' }, mouth: [.9, .6],
+    treat: { name: 'een stukje bamboe', svg: BAMBOE, crumb: '#6cbf3f' }, mouth: [1.0, .6],
     say: {
       sleep: 'Zzz… ik doe een dutje tussen het bamboe. Rond een taak af om me wakker te maken.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Onderweg komen er panda's bij.`,

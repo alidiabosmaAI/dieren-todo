@@ -1,6 +1,6 @@
-import { ANIMALS } from './animals.js?v=202612182220';
-import { megaFeest } from './feest.js?v=202612182220';
-import { createStore, chooseLocal } from './store.js?v=202612182220';
+import { ANIMALS } from './animals.js?v=202612182233';
+import { megaFeest } from './feest.js?v=202612182233';
+import { createStore, chooseLocal } from './store.js?v=202612182233';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

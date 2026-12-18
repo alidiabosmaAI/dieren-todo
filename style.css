@@ -394,29 +394,29 @@ body.lsortmode .lists .li.lifting{animation:none}
 .mega[data-a=olifant] .joy,.mega[data-a=olifant] .joy:nth-child(3n){animation:elestep 1.6s ease-in-out infinite;animation-delay:var(--d)}
 .mega[data-a=olifant] .joy .trunk{animation:trunkup 1.6s ease-in-out infinite;animation-delay:var(--d);transform-box:fill-box;transform-origin:0% 0%}
 .mega[data-a=olifant] .joy .ear{animation:flap 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 50%}
-/* panda: koprol en onhandig omvallen */
-@keyframes pandaroll{0%,100%{transform:translateY(0) rotate(0)}15%{transform:translateY(2px) scale(1.06,.94)}55%{transform:translateY(-26px) rotate(360deg)}80%{transform:translateY(0) rotate(360deg) scale(1.06,.94)}}
-@keyframes pandaflop{0%,100%{transform:rotate(0)}30%{transform:rotate(-24deg)}45%{transform:rotate(-20deg)}70%{transform:rotate(4deg)}85%{transform:rotate(-2deg)}}
+/* panda: rustig wiegen en blij stuiteren */
+@keyframes pandabounce{0%,100%{transform:translateY(0) rotate(0) scale(1,1)}15%{transform:translateY(0) scale(1.05,.95)}35%{transform:translateY(-16px) rotate(-5deg) scale(.98,1.03)}55%{transform:translateY(0) rotate(0) scale(1.05,.95)}75%{transform:translateY(-10px) rotate(4deg)}}
 .meadow[data-a=panda]:not(.mood-sleep) .ear{animation:twitch 4.4s ease-in-out infinite}
-.meadow[data-a=panda].mood-happy .cv{animation:pandaflop 4.4s ease-in-out infinite}
-.meadow[data-a=panda].mood-party .cv{animation:pandaroll 2.8s ease-in-out infinite;transform-origin:50% 60%}
-.meadow[data-a=panda].mood-party .cv:nth-child(2n){animation:pandaflop 2.6s ease-in-out infinite;transform-origin:50% 100%}
-.meadow[data-a=panda] .cv.pop{animation:pandaroll 2.4s ease-in-out 1!important;transform-origin:50% 60%}
-.mega[data-a=panda] .joy,.mega[data-a=panda] .joy:nth-child(3n){animation:pandaroll 2.4s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 60%}
-.mega[data-a=panda] .joy:nth-child(2n){animation:pandaflop 2.2s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 100%}
-/* pinguïn: waggelen, flappen en op de buik glijden */
+.meadow[data-a=panda].mood-happy .cv{animation:stomp 3.6s ease-in-out infinite}
+.meadow[data-a=panda].mood-party .cv{animation:pandabounce 2.4s ease-in-out infinite}
+.meadow[data-a=panda].mood-party .cv:nth-child(2n){animation-duration:2.8s}
+.meadow[data-a=panda] .cv.pop{animation:pandabounce 1.8s ease-in-out 2!important}
+.mega[data-a=panda] .joy,.mega[data-a=panda] .joy:nth-child(3n){animation:pandabounce 1.8s ease-in-out infinite;animation-delay:var(--d)}
+.mega[data-a=panda] .joy .ear{animation:twitch 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+/* pinguïn: waggelen, huppen en met de vleugels flappen */
 @keyframes waddle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-@keyframes wingflap{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
-@keyframes bellyslide{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(0,-30%) rotate(80deg)}60%{transform:translate(34px,-30%) rotate(80deg)}85%{transform:translate(0,0) rotate(0)}}
+@keyframes penghop{0%,100%{transform:translateY(0) rotate(0) scale(1,1)}15%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-20px) rotate(-6deg) scale(.97,1.04)}55%{transform:translateY(0) rotate(0) scale(1.05,.95)}75%{transform:translateY(-12px) rotate(6deg)}}
+@keyframes flapR{0%,100%{transform:rotate(0)}50%{transform:rotate(-30deg)}}
+@keyframes flapL{0%,100%{transform:rotate(0)}50%{transform:rotate(30deg)}}
 .meadow[data-a=pinguin] .w1{transform-origin:100% 0%}
 .meadow[data-a=pinguin] .w2{transform-origin:0% 0%}
 .meadow[data-a=pinguin].mood-happy .cv{animation:waddle 1.8s ease-in-out infinite}
-.meadow[data-a=pinguin].mood-party .cv{animation:waddle 1.1s ease-in-out infinite}
-.meadow[data-a=pinguin].mood-party .wing{animation:wingflap .7s ease-in-out infinite}
-.meadow[data-a=pinguin] .cv.pop{animation:bellyslide 2.6s ease-in-out 1!important}
-.meadow[data-a=pinguin] .cv.pop .wing{animation:wingflap .5s ease-in-out 5!important}
-.mega[data-a=pinguin] .joy,.mega[data-a=pinguin] .joy:nth-child(3n){animation:waddle 1s ease-in-out infinite;animation-delay:var(--d)}
-.mega[data-a=pinguin] .joy:nth-child(2n){animation:bellyslide 2.8s ease-in-out infinite;animation-delay:var(--d)}
-.mega[data-a=pinguin] .joy .wing{animation:wingflap .6s ease-in-out infinite;transform-box:fill-box}
-.mega[data-a=pinguin] .joy .w1{transform-origin:100% 0%}
-.mega[data-a=pinguin] .joy .w2{transform-origin:0% 0%}
+.meadow[data-a=pinguin].mood-party .cv{animation:waddle 1.2s ease-in-out infinite}
+.meadow[data-a=pinguin].mood-party .w1{animation:flapL .8s ease-in-out infinite}
+.meadow[data-a=pinguin].mood-party .w2{animation:flapR .8s ease-in-out infinite}
+.meadow[data-a=pinguin] .cv.pop{animation:penghop 1.6s ease-in-out 2!important}
+.meadow[data-a=pinguin] .cv.pop .w1{animation:flapL .4s ease-in-out 8!important}
+.meadow[data-a=pinguin] .cv.pop .w2{animation:flapR .4s ease-in-out 8!important}
+.mega[data-a=pinguin] .joy,.mega[data-a=pinguin] .joy:nth-child(3n){animation:penghop 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.mega[data-a=pinguin] .joy .w1{animation:flapL .45s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 0%}
+.mega[data-a=pinguin] .joy .w2{animation:flapR .45s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 0%}
