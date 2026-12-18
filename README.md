@@ -8,14 +8,12 @@ Daarnaast zijn er rustige hulpmiddelen om je taken bij te houden: snel invoeren 
 
 De app staat gratis op GitHub Pages. Je taken komen in een **privé GitHub-repository** te staan, als één bestand per persoon. Er is geen server nodig.
 
-### Hoe veilig is dit?
+### Goed om te weten
 
-- Je taken worden **op je telefoon versleuteld** met je geheime zin, voordat ze naar GitHub gaan. Op GitHub staat alleen onleesbare tekst.
-- GitHub (van Microsoft) bewaart de bestanden in de VS. Microsoft kan je taken niet lezen, maar ziet wel de bestandsnamen (je naam in de app) en wanneer je iets opslaat.
-- De repository is privé. Alleen wie de GitHub-sleutel heeft, kan erbij.
-- Iedereen heeft een eigen geheime zin. Je partner kan jouw taken dus niet lezen, ook al gebruiken jullie dezelfde sleutel.
-- Ben je je geheime zin kwijt? Dan kan niemand je taken meer openen, ook jij niet. Download af en toe een back-up (onderaan in de app).
-- Wie de GitHub-sleutel heeft, kan bestanden in de datarepository wissen. GitHub bewaart wel elke oude versie, dus je kunt altijd terug.
+- De repository met taken is privé. Alleen wie de GitHub-sleutel heeft, kan erbij.
+- Iedereen die de sleutel heeft, kan in de repository op GitHub ook de taken van de anderen bekijken. In de app zelf zie je alleen je eigen taken. Geef de sleutel dus alleen aan mensen die je vertrouwt.
+- GitHub is van Microsoft en bewaart de bestanden in de VS.
+- GitHub bewaart elke oude versie van je takenbestand. Gaat er iets mis, dan kun je altijd terug.
 - Sla je e-mails van je werk op? Controleer dan of je werkgever dat toestaat. Je kunt ook alleen het onderwerp en de afzender bewaren.
 
 ### Stap 1. App online zetten (eenmalig)
@@ -48,16 +46,22 @@ Bewaar de sleutel op een veilige plek, bijvoorbeeld in je wachtwoordbeheerder. D
 1. Open de app in **Safari** en tik op de deelknop. Kies **Zet op beginscherm**.
 2. Open de app vanaf je beginscherm.
 3. Vul in:
-   - **Je naam**, bijvoorbeeld `ali`. Je partner kiest een andere naam.
-   - **Geheime zin:** iets dat je goed onthoudt, minstens 8 tekens. De eerste keer typ je hem twee keer.
+   - **Je naam**, bijvoorbeeld `ali`. Iedereen kiest een eigen naam.
    - **GitHub-sleutel:** de sleutel uit stap 3.
+4. Gebruik je een naam voor het eerst, dan vraagt de app of dat klopt. Tik nog een keer op de knop om te beginnen.
 
-Op elk apparaat log je één keer in met dezelfde naam en geheime zin. Daarna onthoudt het apparaat dat. Wijzigingen worden binnen ongeveer een halve minuut op je andere apparaten zichtbaar, en meteen als je de app opent.
+Op elk apparaat log je één keer in met dezelfde naam. Daarna onthoudt het apparaat dat. Wijzigingen worden binnen ongeveer een halve minuut op je andere apparaten zichtbaar, en meteen als je de app opent.
 
-### Je partner (en later studenten)
+### Meer mensen toevoegen
 
-- Je partner gebruikt dezelfde app, dezelfde GitHub-sleutel, een **eigen naam** en een **eigen geheime zin**. Geef de sleutel persoonlijk door, niet via een openbaar kanaal.
-- Voor studenten kun je beter een aparte datarepository en een aparte sleutel maken. Dan staan hun taken los van die van jullie.
+Zoveel mensen als je wilt kunnen de app gebruiken:
+1. Stuur ze de link naar de app.
+2. Geef ze de GitHub-sleutel. Doe dat persoonlijk, niet via een openbaar kanaal.
+3. Ze kiezen een **eigen naam** en krijgen zo een eigen takenlijst.
+
+Ze hebben zelf geen GitHub-account nodig. In de repository `dieren-todo-data` zie je in de map `data` voor iedere persoon een bestand.
+
+Voor studenten kun je beter een aparte datarepository en een aparte sleutel maken. Dan kunnen zij jullie taken niet bekijken.
 
 ### Eerst proberen zonder koppeling
 
@@ -127,7 +131,7 @@ De server maakt elke nacht een back-up en haalt elke nacht de nieuwste versie va
 | `style.css` | Kleuren en opmaak |
 | `app.js` | Hoe de app werkt: taken, lijsten, sorteren, XP, focus, e-mail plakken |
 | `animals.js` | De dieren: tekeningen, kleuren, niveaunamen, geluiden |
-| `store.js` | Opslaan: versleuteld op GitHub, op een eigen server of alleen in de browser |
+| `store.js` | Opslaan: op GitHub, op een eigen server of alleen in de browser |
 | `config.js` | Naam van de datarepository (en eventueel je eigen server) |
 | `pb_migrations/` | Alleen voor een eigen server: opzet van de database |
 | `server/setup.sh` | Alleen voor een eigen server: installatie |

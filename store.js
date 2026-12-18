@@ -1,5 +1,5 @@
 // Opslag. Drie mogelijkheden:
-// - GitHub: versleuteld in een privé repository (gratis, op al je apparaten).
+// - GitHub: één bestand per persoon in een privé repository (gratis, op al je apparaten).
 // - Eigen PocketBase-server (als config.js een server noemt).
 // - Alleen in deze browser.
 
@@ -21,7 +21,7 @@ export async function createStore(h) {
   }
   let mode = null;
   try { mode = localStorage.getItem(MODE_KEY); } catch (e) { /* geen opslag */ }
-  if (mode === 'local' || !window.crypto?.subtle) return localStore(h);
+  if (mode === 'local') return localStore(h);
   return githubStore(h);
 }
 
@@ -168,10 +168,8 @@ async function serverStore(h) {
   };
 }
 
-/* ---------- GitHub: versleuteld bestand in een privé repository ---------- */
+/* ---------- GitHub: één bestand per persoon in een privé repository ---------- */
 // Elke gebruiker heeft één bestand: data/<naam>.json in de repository uit config.js.
-// De inhoud wordt op het apparaat versleuteld (AES-GCM) met een sleutel uit de
-// geheime zin van de gebruiker. GitHub ziet alleen onleesbare tekst.
 const GH_KEY = 'dierenTodo.github';
 const GH_CACHE = 'dierenTodo.githubCache';
 const enc8 = new TextEncoder(), dec8 = new TextDecoder();
@@ -185,20 +183,6 @@ function unb64(s) {
   const b = atob(s.replace(/\s/g, '')), a = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
   return a;
-}
-async function deriveKey(pass, salt) {
-  const base = await crypto.subtle.importKey('raw', enc8.encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
-}
-async function seal(key, salt, obj) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc8.encode(JSON.stringify(obj)));
-  return JSON.stringify({ app: 'dieren-todo', v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) });
-}
-async function open(key, text) {
-  const f = JSON.parse(text);
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(f.iv) }, key, unb64(f.ct));
-  return JSON.parse(dec8.decode(pt));
 }
 const emptyDoc = () => ({ tasks: {}, lists: {}, stats: null, del: {} });
 
@@ -243,7 +227,7 @@ function merge(a, b) {
 }
 
 function githubStore(h) {
-  let cfg = null, key = null, salt = null, path = '';
+  let cfg = null, path = '';
   let doc = emptyDoc(), sha = null, etag = null;
   let dirty = false, saving = false, saveTimer = null, pollTimer = null, failures = 0;
 
@@ -272,7 +256,7 @@ function githubStore(h) {
     etag = r.headers.get('ETag');
     const j = await r.json();
     sha = j.sha;
-    const remote = await open(key, dec8.decode(unb64(j.content)));
+    const remote = { ...emptyDoc(), ...JSON.parse(dec8.decode(unb64(j.content))) };
     const [merged, newer] = merge(doc, remote);
     doc = merged;
     if (newer) dirty = true;
@@ -286,7 +270,7 @@ function githubStore(h) {
     saving = true; dirty = false;
     let retryIn = 0;
     try {
-      const text = await seal(key, salt, doc);
+      const text = JSON.stringify({ app: 'dieren-todo', ...doc }, null, 1);
       const r = await api(contents(), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -332,8 +316,8 @@ function githubStore(h) {
   });
   addEventListener('online', () => { if (cfg) { refresh(); save(); } });
 
-  async function begin(c, k, s) {
-    cfg = c; key = k; salt = s; path = `data/${cfg.name}.json`;
+  async function begin(c) {
+    cfg = c; path = `data/${cfg.name}.json`;
     h.onAuth({ name: cfg.name });
     try {
       const cached = JSON.parse(localStorage.getItem(GH_CACHE) || 'null');
@@ -354,10 +338,7 @@ function githubStore(h) {
   setTimeout(async () => {
     try {
       const saved = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
-      if (saved?.jwk) {
-        const k = await crypto.subtle.importKey('jwk', saved.jwk, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-        return begin(saved.cfg, k, unb64(saved.salt));
-      }
+      if (saved?.cfg?.token) return begin(saved.cfg);
     } catch (e) { console.error(e); }
     h.onAuth(null);
   });
@@ -365,30 +346,26 @@ function githubStore(h) {
   return {
     mode: 'github',
     defaults: { repo: dataRepo },
-    // f: { name, pass, pass2, token, repo }
+    // f: { name, token, repo, confirmNew }
     async signIn(f) {
       const name = String(f.name || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
       const repo = String(f.repo || dataRepo).trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '');
       const token = String(f.token || '').trim();
-      if (!name) throw Object.assign(new Error(), { userMsg: 'Vul je naam in.' });
-      if ((f.pass || '').length < 8) throw Object.assign(new Error(), { userMsg: 'Je geheime zin moet minstens 8 tekens hebben.' });
-      if (!token) throw Object.assign(new Error(), { userMsg: 'Vul je GitHub-sleutel in.' });
+      const fail = (msg, code) => { cfg = null; throw Object.assign(new Error(msg), { userMsg: msg, code }); };
+      if (!name) fail('Vul je naam in.');
+      if (!token) fail('Vul de GitHub-sleutel in.');
       const c = { name, repo, token };
       cfg = c;
       const rr = await api(`/repos/${repo}`);
-      if (rr.status === 401) { cfg = null; throw Object.assign(new Error(), { userMsg: 'De GitHub-sleutel klopt niet.' }); }
-      if (rr.status === 404 || rr.status === 403) { cfg = null; throw Object.assign(new Error(), { userMsg: `De sleutel heeft geen toegang tot ${repo}. Controleer de naam van de repository en de rechten van de sleutel.` }); }
-      if (!rr.ok) { cfg = null; throw Object.assign(new Error(), { userMsg: 'GitHub reageert niet. Probeer het later opnieuw.' }); }
+      if (rr.status === 401) fail('De GitHub-sleutel klopt niet.');
+      if (rr.status === 404 || rr.status === 403) fail(`De sleutel heeft geen toegang tot ${repo}. Controleer de naam van de repository en de rechten van de sleutel.`);
+      if (!rr.ok) fail('GitHub reageert niet. Probeer het later opnieuw.');
       const fr = await api(`/repos/${repo}/contents/data/${name}.json`);
-      let s, k;
+      doc = emptyDoc(); sha = null; etag = null; dirty = false;
       if (fr.status === 404) {
-        // Nieuw account: geheime zin twee keer laten typen.
-        if (!f.pass2) { cfg = null; throw Object.assign(new Error(), { code: 'NEW', userMsg: `Er is nog geen account met de naam "${name}". Typ je geheime zin nog een keer om het aan te maken.` }); }
-        if (f.pass2 !== f.pass) { cfg = null; throw Object.assign(new Error(), { code: 'NEW', userMsg: 'De twee geheime zinnen zijn niet hetzelfde.' }); }
-        s = crypto.getRandomValues(new Uint8Array(16));
-        k = await deriveKey(f.pass, s);
+        // Nieuwe naam: eerst laten bevestigen, zodat een tikfout geen nieuwe lijst maakt.
+        if (!f.confirmNew) fail(`Er is nog niemand met de naam "${name}". Klopt dat? Tik nog een keer op de knop om te beginnen.`, 'NEW');
         // Taken die al in deze browser stonden, gaan mee.
-        doc = emptyDoc();
         try {
           const j = JSON.parse(localStorage.getItem('dierenTodo.v1') || 'null');
           const now = Date.now();
@@ -396,29 +373,18 @@ function githubStore(h) {
           for (const l of j?.lists || []) doc.lists[l.id] = { ...l, u: now };
           if (j?.stats) doc.stats = { ...j.stats, u: now };
         } catch (e) { /* niets mee te nemen */ }
-        dirty = true; sha = null;
-      } else if (fr.ok) {
-        const j = await fr.json();
-        const text = dec8.decode(unb64(j.content));
-        s = unb64(JSON.parse(text).salt);
-        k = await deriveKey(f.pass, s);
-        try { await open(k, text); }
-        catch (e) { cfg = null; throw Object.assign(new Error(), { userMsg: 'Deze geheime zin klopt niet.' }); }
-        doc = emptyDoc(); sha = null; etag = null; dirty = false;
-      } else {
-        cfg = null; throw Object.assign(new Error(), { userMsg: 'GitHub reageert niet. Probeer het later opnieuw.' });
+        dirty = true;
+      } else if (!fr.ok) {
+        fail('GitHub reageert niet. Probeer het later opnieuw.');
       }
-      const jwk = await crypto.subtle.exportKey('jwk', k);
-      try { localStorage.setItem(GH_KEY, JSON.stringify({ cfg: c, jwk, salt: b64(s) })); } catch (e) { /* geen opslag */ }
-      try { localStorage.removeItem(GH_CACHE); } catch (e) { /* geen opslag */ }
-      const startDirty = dirty, startDoc = doc;
-      await begin(c, k, s);
-      if (startDirty) { doc = merge(doc, startDoc)[0]; dirty = true; emit(); await save(); }
+      try { localStorage.setItem(GH_KEY, JSON.stringify({ cfg: c })); localStorage.removeItem(GH_CACHE); } catch (e) { /* geen opslag */ }
+      await begin(c);
+      if (dirty) await save();
     },
     async signOut() {
       if (dirty) await save();
       clearInterval(pollTimer); clearTimeout(saveTimer);
-      cfg = null; key = null; doc = emptyDoc(); sha = null; etag = null; dirty = false;
+      cfg = null; doc = emptyDoc(); sha = null; etag = null; dirty = false;
       try { localStorage.removeItem(GH_KEY); localStorage.removeItem(GH_CACHE); } catch (e) { /* geen opslag */ }
       h.onAuth(null);
     },

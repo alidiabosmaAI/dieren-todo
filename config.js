@@ -1,6 +1,6 @@
 // Waar worden je taken bewaard?
 
-// Gratis: versleuteld in een privé GitHub-repository (zie README).
+// Gratis: één bestand per persoon in een privé GitHub-repository (zie README).
 // Vul hier de naam van die repository in. Iedereen die de app gebruikt,
 // krijgt een eigen bestand in deze repository.
 export const dataRepo = 'alidiabosmaAI/dieren-todo-data';

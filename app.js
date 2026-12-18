@@ -65,14 +65,15 @@ function syncText(state) {
   const m = store?.mode;
   $('#saveInfo').textContent = m === 'local' ? 'Je taken worden nu alleen in deze browser bewaard.'
     : state === 'wacht' ? 'Nog niet alles is opgeslagen. Dat gebeurt vanzelf zodra er verbinding is.'
-    : m === 'github' ? 'Je taken worden versleuteld bewaard in je GitHub-repository en zijn op al je apparaten te zien.'
+    : m === 'github' ? 'Je taken worden bewaard in je GitHub-repository en zijn op al je apparaten te zien.'
     : 'Je taken worden bewaard op je eigen server en zijn op al je apparaten te zien.';
 }
+let confirmNew = false;
 function showLogin() {
   const gh = store?.mode === 'github';
   $('#ghFields').hidden = !gh; $('#pbFields').hidden = gh;
   $('#localBtn').hidden = !gh;
-  $('#ghPass2Wrap').hidden = true; $('#ghPass2').value = '';
+  confirmNew = false; $('#loginBtn').textContent = 'Inloggen';
   if (gh && !$('#ghRepo').value) $('#ghRepo').value = store.defaults?.repo || '';
   $('#login').hidden = false;
   setTimeout(() => (gh ? $('#ghName') : $('#loginEmail')).focus());
@@ -580,20 +581,21 @@ $('#loginForm').addEventListener('submit', async e => {
   $('#loginErr').hidden = true; $('#loginBtn').disabled = true;
   try {
     if (store?.mode === 'github') {
-      await store.signIn({ name: $('#ghName').value, pass: $('#ghPass').value, pass2: $('#ghPass2Wrap').hidden ? '' : $('#ghPass2').value, token: $('#ghToken').value, repo: $('#ghRepo').value });
-      for (const id of ['#ghPass', '#ghPass2', '#ghToken']) $(id).value = '';
+      await store.signIn({ name: $('#ghName').value, token: $('#ghToken').value, repo: $('#ghRepo').value, confirmNew });
+      $('#ghToken').value = ''; confirmNew = false; $('#loginBtn').textContent = 'Inloggen';
     } else {
       await store?.signIn($('#loginEmail').value.trim(), $('#loginPass').value); $('#loginPass').value = '';
     }
   } catch (err) {
     console.error(err);
-    if (err?.code === 'NEW') { $('#ghPass2Wrap').hidden = false; $('#ghPass2').focus(); }
+    if (err?.code === 'NEW') { confirmNew = true; $('#loginBtn').textContent = 'Ja, begin met deze naam'; }
     $('#loginErr').textContent = err?.userMsg || (err?.status === 400 ? 'E-mailadres of wachtwoord klopt niet.' : err?.status === 429 ? 'Te veel pogingen. Wacht even en probeer het opnieuw.' : 'Inloggen lukte niet. Controleer je internet.');
     $('#loginErr').hidden = false;
   } finally { $('#loginBtn').disabled = false; }
 });
 $('#logoutBtn').addEventListener('click', () => store?.signOut());
 $('#localBtn').addEventListener('click', () => chooseLocal(true));
+$('#ghName').addEventListener('input', () => { confirmNew = false; $('#loginBtn').textContent = 'Inloggen'; $('#loginErr').hidden = true; });
 $('#linkBtn').addEventListener('click', () => chooseLocal(false));
 
 function onTaskClick(e) {
