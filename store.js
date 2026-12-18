@@ -283,6 +283,9 @@ function githubStore(h) {
         retryIn = 200;
       } else if (r.status === 401) {
         dirty = true; h.onError('Je GitHub-sleutel werkt niet meer. Log opnieuw in met een nieuwe sleutel.');
+      } else if (r.status === 403 || r.status === 404) {
+        dirty = true; retryIn = 60000;
+        h.onError('Je taken worden niet opgeslagen: de sleutel mag niet schrijven. Zet bij de sleutel "Contents" op "Read and write".');
       } else if (!r.ok) {
         throw httpErr(r);
       } else {
@@ -358,7 +361,8 @@ function githubStore(h) {
       cfg = c;
       const rr = await api(`/repos/${repo}`);
       if (rr.status === 401) fail('De GitHub-sleutel klopt niet.');
-      if (rr.status === 404 || rr.status === 403) fail(`De sleutel heeft geen toegang tot ${repo}. Controleer de naam van de repository en de rechten van de sleutel.`);
+      if (rr.status === 404) fail(`De sleutel kan ${repo} niet vinden (fout 404). Staat deze repository bij "Repository access" van de sleutel?`);
+      if (rr.status === 403) fail(`De sleutel mag ${repo} niet openen (fout 403). Kijk bij de sleutel naar "Repository access" en "Contents".`);
       if (!rr.ok) fail('GitHub reageert niet. Probeer het later opnieuw.');
       const fr = await api(`/repos/${repo}/contents/data/${name}.json`);
       doc = emptyDoc(); sha = null; etag = null; dirty = false;
@@ -374,8 +378,10 @@ function githubStore(h) {
           if (j?.stats) doc.stats = { ...j.stats, u: now };
         } catch (e) { /* niets mee te nemen */ }
         dirty = true;
+      } else if (fr.status === 403) {
+        fail(`De sleutel mag de bestanden in ${repo} niet lezen (fout 403). Zet bij de sleutel "Contents" op "Read and write".`);
       } else if (!fr.ok) {
-        fail('GitHub reageert niet. Probeer het later opnieuw.');
+        fail(`GitHub reageert niet (fout ${fr.status}). Probeer het later opnieuw.`);
       }
       try { localStorage.setItem(GH_KEY, JSON.stringify({ cfg: c })); localStorage.removeItem(GH_CACHE); } catch (e) { /* geen opslag */ }
       await begin(c);
