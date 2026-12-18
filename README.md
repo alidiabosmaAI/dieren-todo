@@ -1,6 +1,6 @@
 # Dieren To Do
 
-Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sorteren zichzelf en je sleept ze van de ene lijst naar de andere. Rond je taken af, dan krijg je XP, niveaus en badges, en komen er blije dieren bij. Je kiest zelf je dier: cavia, olifant of schildpad.
+Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sorteren zichzelf en je sleept ze van de ene lijst naar de andere. Rond je taken af, dan krijg je XP, niveaus en badges, en komen er blije dieren bij. Je kiest zelf je dier: cavia, olifant, schildpad, panda of pinguïn.
 
 Er zijn 15 niveaus per dier; daarna tellen ze door (bijvoorbeeld "Cavialegende 2"). Onder de XP-balk kies je of je niveau doorloopt of elke maandag opnieuw begint. Met "Opnieuw beginnen" zet je je niveau terug naar 1.
 
@@ -105,7 +105,7 @@ Voorbeeld: `mail Jan over rooster morgen !1 15m`
 ### Rustige hulp om bij te blijven
 - **Mijn dag:** tik op het sterretje bij een taak. Kies er liefst niet meer dan 3.
 - **Focus:** je ziet één taak tegelijk. Met **Start 10 minuten** begin je gewoon even. Alleen al beginnen geeft XP.
-- **Subtaken:** knip een grote taak op in kleine stappen. Ze staan onder de taak in de lijst. Rond je een subtaak af, dan krijgt je dier een snoepje: de cavia een wortel, de olifant een mango en de schildpad een aardbei. Het nieuwe dier in de wei krijg je pas als de hele taak af is.
+- **Subtaken:** knip een grote taak op in kleine stappen. Ze staan onder de taak in de lijst. Rond je een subtaak af, dan krijgt je dier een snoepje: de cavia een wortel, de olifant een mango, de schildpad een aardbei, de panda bamboe en de pinguïn een visje. Het nieuwe dier in de wei krijg je pas als de hele taak af is.
 - **Snelle klusjes:** kies bij sorteren "Alleen snelle klusjes" voor taken van 15 minuten of minder.
 - **Uitgelopen taken** worden niet rood. Je krijgt een rustige melding met één knop om ze naar vandaag of morgen te zetten.
 - **Rustdag:** één dag per week overslaan mag. Je reeks loopt dan gewoon door.

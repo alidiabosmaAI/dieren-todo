@@ -60,7 +60,7 @@ export function megaFeest({ title, text, animal, sound, onClose }) {
   const stage = ov.querySelector('.stage2');
   const bubbles = setInterval(() => {
     const h = document.createElement('span'); h.className = 'joyfx';
-    h.textContent = animal.key === 'olifant' && Math.random() < .5 ? '♪' : Math.random() < .6 ? '♥' : '★';
+    h.textContent = animal.key === 'olifant' && Math.random() < .5 ? '♪' : animal.key === 'pinguin' && Math.random() < .4 ? '❄' : Math.random() < .6 ? '♥' : '★';
     h.style.left = (5 + Math.random() * 90) + '%';
     h.style.color = Math.random() < .6 ? '#ff5c8a' : '#ffd23f';
     h.style.fontSize = (18 + Math.random() * 18) + 'px';

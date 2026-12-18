@@ -108,10 +108,82 @@ function schildpad(i, mood) {
 }
 const schildpadGeluid = ac => chime(ac, [440, 660], 'triangle', .25);
 
+
+/* ---------- panda ---------- */
+const PANDAS = [['#1f1f22', '#fbfaf6'], ['#5a3d2b', '#f3e6d4'], ['#2a2730', '#ffffff'], ['#1f1f22', '#fde8ee'], ['#33302c', '#f4f1e8'], ['#4a3228', '#fbf3e6']];
+let clipNo = 0;
+function pandaEye(mood, x, y) {
+  if (mood === 'sleep') return `<path d="M${x - 4} ${y + 1}q4 3 8 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  if (mood === 'party') return `<path d="M${x - 4} ${y + 2}q4-5 8 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  return `<circle cx="${x}" cy="${y}" r="3.4" fill="#fff"/><circle cx="${x + .6}" cy="${y}" r="2.2" fill="#1b120c"/><circle cx="${x + 1.3}" cy="${y - .9}" r=".8" fill="#fff"/>`;
+}
+function panda(i, mood) {
+  const [k, w] = PANDAS[i % PANDAS.length];
+  const id = 'pc' + (clipNo++);
+  const extra = mood === 'party' ? sparkle(100, 6) + sparkle(116, 12, 4) + sparkle(84, 2, 3.5) : '';
+  const mouth = mood === 'sleep'
+    ? '<path d="M110 50h4" stroke="#3a2a22" stroke-width="1.6" stroke-linecap="round"/>'
+    : '<path d="M108 49q3 3.5 6 0" stroke="#3a2a22" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 124 82" aria-hidden="true">${zz(mood)}${shadow}
+  <defs><clipPath id="${id}"><ellipse cx="52" cy="47" rx="38" ry="26"/></clipPath></defs>
+  <rect x="20" y="54" width="15" height="22" rx="7" fill="${k}"/><rect x="62" y="54" width="15" height="22" rx="7" fill="${k}"/>
+  <ellipse cx="52" cy="47" rx="38" ry="26" fill="${w}"/>
+  <path d="M62 18h16l-2 62H58z" fill="${k}" clip-path="url(#${id})"/>
+  <circle cx="15" cy="40" r="5" fill="${w}"/>
+  <rect x="34" y="58" width="15" height="20" rx="7" fill="${k}"/><rect x="72" y="58" width="15" height="20" rx="7" fill="${k}"/>
+  <g class="ear"><circle cx="81" cy="19" r="7.5" fill="${k}"/><circle cx="103" cy="17" r="7.5" fill="${k}"/></g>
+  <circle cx="94" cy="36" r="20" fill="${w}"/>
+  <ellipse cx="99" cy="33" rx="6.5" ry="8.5" fill="${k}" transform="rotate(-25 99 33)"/>
+  ${pandaEye(mood, 99, 33)}
+  <ellipse cx="110" cy="44" rx="7.5" ry="6" fill="${w}"/>
+  <ellipse cx="114" cy="41.5" rx="3.2" ry="2.3" fill="${k}"/>
+  ${mouth}
+  <circle cx="96" cy="46" r="3.6" fill="#ff8fab" opacity="${mood === 'sleep' ? 0 : .5}"/>
+  ${extra}</svg>`;
+}
+const pandaGeluid = ac => chime(ac, [330, 392, 494], 'sine', .3);
+
+/* ---------- pinguïn ---------- */
+const PENGS = [['#1f2a3a', '#ffffff', '#ff9f1c'], ['#2b2f36', '#fffaf0', '#ff8a3d'], ['#26364f', '#ffffff', '#ffb02e'], ['#8c96a3', '#d9dee5', '#f2994a'], ['#3a3f4a', '#ffffff', '#ff9f1c'], ['#1c2533', '#fff8e6', '#ffc233']];
+function pinguin(i, mood) {
+  const [b, w, o] = PENGS[i % PENGS.length];
+  const extra = mood === 'party' ? sparkle(96, 8) + sparkle(110, 16, 4) + sparkle(30, 12, 3.5) : '';
+  const cheek = i % PENGS.length === 5 ? `<ellipse cx="62" cy="34" rx="5" ry="7" fill="#ffd23f" opacity=".85"/>` : '';
+  return `<svg viewBox="0 0 124 82" aria-hidden="true">${zz(mood)}${shadow}
+  <ellipse cx="52" cy="76" rx="9" ry="4" fill="${o}"/><ellipse cx="72" cy="76" rx="9" ry="4" fill="${o}"/>
+  <path class="wing w1" d="M40 36c-10 8-14 20-12 30 6-4 12-12 14-22z" fill="${b}"/>
+  <ellipse cx="60" cy="44" rx="26" ry="33" fill="${b}"/>
+  <ellipse cx="66" cy="52" rx="18" ry="24" fill="${w}"/>
+  <ellipse cx="70" cy="30" rx="14" ry="12" fill="${w}"/>
+  ${cheek}
+  <path class="wing w2" d="M80 40c9 6 13 16 12 26-6-3-12-10-14-19z" fill="${b}"/>
+  ${eyes(mood, 75, 27)}
+  <path d="M82 30q8 1 12 4q-4 3-12 4z" fill="${o}"/>
+  <circle cx="74" cy="36" r="3.4" fill="#ff8fab" opacity="${mood === 'sleep' ? 0 : .55}"/>
+  ${extra}</svg>`;
+}
+function pinguinGeluid(ac) {
+  const t0 = ac.currentTime;
+  for (let k = 0; k < 2; k++) {
+    const o = ac.createOscillator(), g = ac.createGain(), s = t0 + k * .17;
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(1150, s);
+    o.frequency.exponentialRampToValueAtTime(720, s + .12);
+    g.gain.setValueAtTime(0, s);
+    g.gain.linearRampToValueAtTime(.12, s + .015);
+    g.gain.exponentialRampToValueAtTime(.001, s + .15);
+    o.connect(g).connect(ac.destination);
+    o.start(s); o.stop(s + .16);
+  }
+}
+
 /* ---------- snoepjes voor een afgeronde subtaak ---------- */
 const WORTEL = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 9c3 1 5 3 5 5L13 36c-2 1-4-1-3-3z" fill="#f28a1e"/><path d="M17 24l4 2M20 19l4 2M14 29l3 1.5" stroke="#c9660c" stroke-width="1.6" stroke-linecap="round"/><path d="M28 10c-1-4 0-7 2-8 0 3 1 5 2 7M30 11c2-3 5-4 7-3-2 2-4 3-6 4M29 10c-3-2-4-5-3-7 2 1 3 4 4 6" fill="#4aa63a"/></svg>';
 const MANGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1=".9" x2="1" y2=".2"><stop offset="0" stop-color="#ffd21f"/><stop offset=".5" stop-color="#f58a1f"/><stop offset="1" stop-color="#d42a33"/></linearGradient></defs><path d="M30 12c6 1 9 7 8 14-1 7-8 11-17 11-8 0-15-3-16-8-1-4 3-6 7-9 4-3 7-9 18-8z" fill="url(#mg)"/><ellipse cx="17" cy="21" rx="5" ry="2.6" fill="#fff" opacity=".35" transform="rotate(-25 17 21)"/><path d="M30.5 11c-4-6-15-7-22 3 7-3 15-4 22-3z" fill="#4c9a2a"/><path d="M30 11c-7-2-14-1-20 2" stroke="#8cc63f" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M30 12l1.5-3" stroke="#3f7a1f" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const AARDBEI = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 15c0-3 5-5 12-5s12 2 12 5c0 9-7 20-12 22C15 35 8 24 8 15z" fill="#e8364a"/><g fill="#ffe08a"><circle cx="14" cy="18" r="1.1"/><circle cx="20" cy="16" r="1.1"/><circle cx="26" cy="18" r="1.1"/><circle cx="17" cy="24" r="1.1"/><circle cx="23" cy="24" r="1.1"/><circle cx="20" cy="30" r="1.1"/></g><path d="M20 12l-7-5 4 6-7 0 8 3zM20 12l7-5-4 6 7 0-8 3z" fill="#3f9a36"/><path d="M20 12V5" stroke="#3f9a36" stroke-width="2" stroke-linecap="round"/></svg>';
+
+const BAMBOE = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="16" y="3" width="7" height="35" rx="3" fill="#6cbf3f"/><rect x="18" y="4" width="2" height="33" rx="1" fill="#a3dc6f" opacity=".8"/><path d="M15.5 13h8M15.5 24h8M15.5 33h8" stroke="#3f8a26" stroke-width="2" stroke-linecap="round"/><path d="M23 12c5-5 11-6 15-4-4 3-9 5-15 5zM23 23c6-2 11 0 13 3-5 0-9-1-13-2zM16 18c-5-4-10-4-14-2 4 3 9 3 14 3z" fill="#4fae34"/></svg>';
+const VIS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20c5-8 16-10 24-4l7-6v20l-7-6c-8 6-19 4-24-4z" fill="#5fa8e0"/><path d="M10 22c5 4 13 5 19 1" stroke="#3f7fb8" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M16 14c3 3 3 9 0 12" stroke="#8cc8f2" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="11.5" cy="18" r="1.8" fill="#1b2a3a"/><circle cx="12" cy="17.5" r=".6" fill="#fff"/></svg>';
 
 export const ANIMALS = {
   cavia: {
@@ -160,6 +232,38 @@ export const ANIMALS = {
       happy: left => `Stap voor stap! Nog ${left} voor je dagdoel.`,
       party: n => `Dagdoel gehaald! ${n} schildpadden vieren feest.`,
       goal: 'De schildpadden vieren feest',
+    },
+  },
+  panda: {
+    key: 'panda', name: 'Panda', title: 'Panda To Do',
+    tagline: 'Rond je taken af en kijk hoe het bamboebos volloopt.',
+    colors: { band: 'light-dark(#3f9a52,#1f5a2c)', band2: 'light-dark(#9fd88a,#2e7a3c)', ground: 'light-dark(#7fbf4f,#3c6e28)' },
+    titles: ['Babypanda', 'Bamboeknabbelaar', 'Koprolletje', 'Boomklimmer', 'Luie panda', 'Bamboebaas', 'Knuffelpanda', 'Bergwandelaar', 'Bamboekenner', 'Rollebolkampioen', 'Mistbosverkenner', 'Wijze panda', 'Grote panda', 'Bamboekoning', 'Pandalegende'],
+    draw: panda, sound: pandaGeluid,
+    treat: { name: 'een stukje bamboe', svg: BAMBOE, crumb: '#6cbf3f' }, mouth: [.9, .6],
+    say: {
+      sleep: 'Zzz… ik doe een dutje tussen het bamboe. Rond een taak af om me wakker te maken.',
+      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Onderweg komen er panda's bij.`,
+      again: 'Nieuwe ronde! Rond een taak af en het bamboebos loopt weer vol.',
+      happy: left => `Rollebollen! Nog ${left} voor je dagdoel.`,
+      party: n => `Dagdoel gehaald! ${n} panda's maken een koprol.`,
+      goal: "De panda's vieren feest",
+    },
+  },
+  pinguin: {
+    key: 'pinguin', name: 'Pinguïn', title: 'Pinguïn To Do',
+    tagline: 'Rond je taken af en kijk hoe de ijsschots volloopt.',
+    colors: { band: 'light-dark(#4aa3df,#1d4f78)', band2: 'light-dark(#bfe6fa,#2b6c9c)', ground: 'light-dark(#eef7fc,#8fa9bd)' },
+    titles: ['Babypinguïn', 'Visjesvanger', 'Waggelaar', 'IJsschotsspringer', 'Buikglijder', 'Duikertje', 'Kolonievriend', 'Sneeuwstapper', 'Golfduiker', 'IJsbergklimmer', 'Pinguïnkapitein', 'Wijze pinguïn', 'Keizer van het ijs', 'Zuidpoolheld', 'Pinguïnlegende'],
+    draw: pinguin, sound: pinguinGeluid,
+    treat: { name: 'een visje', svg: VIS, crumb: '#5fa8e0' }, mouth: [.74, .41],
+    say: {
+      sleep: 'Zzz… ik slaap op de ijsschots. Rond een taak af om me wakker te maken.',
+      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Onderweg komen er pinguïns bij.`,
+      again: 'Nieuwe ronde! Rond een taak af en de ijsschots loopt weer vol.',
+      happy: left => `Waggel waggel! Nog ${left} voor je dagdoel.`,
+      party: n => `Dagdoel gehaald! ${n} pinguïns glijden op hun buik.`,
+      goal: 'De pinguïns vieren feest',
     },
   },
 };
