@@ -145,3 +145,7 @@ De server maakt elke nacht een back-up en haalt elke nacht de nieuwste versie va
 | `server/setup.sh` | Alleen voor een eigen server: installatie |
 | `server/update.sh` | Alleen voor een eigen server: elke nacht bijwerken |
 | `vendor/`, `fonts/` | PocketBase-code en lettertypen, zodat niets van buiten geladen wordt |
+
+### Een wijziging in de code online zetten
+
+Voer eerst `./bump-version.sh` uit. Dat geeft de bestanden een nieuw versienummer, zodat iedereen meteen de nieuwe versie krijgt en niet een oude versie uit de browser.
