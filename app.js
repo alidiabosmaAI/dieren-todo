@@ -1,5 +1,5 @@
-import { ANIMALS } from './animals.js?v=202612182130';
-import { createStore, chooseLocal } from './store.js?v=202612182130';
+import { ANIMALS } from './animals.js?v=202612182131';
+import { createStore, chooseLocal } from './store.js?v=202612182131';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -499,6 +499,10 @@ function feed(from) {
     peek.innerHTML = A().draw(fedTurn, 'happy');
     document.body.append(peek); target = peek;
   }
+  // Slaapt het dier? Dan wordt het eerst wakker van het fruit, en daarna slaapt het weer verder.
+  const sleeping = !peek && $('#meadow').classList.contains('mood-sleep');
+  const myTurn = fedTurn;
+  if (sleeping) target.innerHTML = A().draw(myTurn, 'ok');
   const r = from?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
   const sx = r.left + r.width / 2, sy = r.top;
   const xp = document.createElement('div'); xp.className = 'fly xp small'; xp.style.left = (sx + 18) + 'px'; xp.style.top = (sy - 6) + 'px'; xp.textContent = `+${STEP_XP} XP`;
@@ -537,6 +541,7 @@ function feed(from) {
       h.style.left = (svgBox.left + svgBox.width * .6) + 'px'; h.style.top = svgBox.top + 'px';
       document.body.append(h); setTimeout(() => h.remove(), 1900);
       if (peek) setTimeout(() => { peek.classList.add('away'); setTimeout(() => peek.remove(), 600); }, 1400);
+      if (sleeping) setTimeout(() => { if (target.isConnected && $('#meadow').classList.contains('mood-sleep')) target.innerHTML = A().draw(myTurn, 'sleep'); }, 1600);
     };
   };
 }
