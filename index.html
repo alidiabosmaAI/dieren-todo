@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=202612182107">
+<link rel="stylesheet" href="style.css?v=202612182115">
 </head>
 <body>
 <section class="login" id="login" hidden>
@@ -66,9 +66,10 @@
  </aside>
  <main>
   <div class="mhead">
-   <button type="button" class="cdot" id="colorBtn" title="Kleur van de lijst" aria-label="Kleur van de lijst kiezen" hidden></button>
+   
    <input id="viewTitle" aria-label="Naam van de lijst" maxlength="60">
    <button class="btn ghost" id="renameList" type="button" title="Naam wijzigen" aria-label="Naam van de lijst wijzigen" hidden>✎</button>
+   <button class="btn ghost colbtn" id="colorBtn" type="button" title="Kleur van de lijst" hidden><span class="cdot"></span>Kleur</button>
    <button class="btn ghost" id="delList" type="button" hidden>Lijst verwijderen</button>
   </div>
   <div class="colorrow" id="colorRow" hidden></div>
@@ -179,6 +180,6 @@
 
 <div id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button" hidden>Ongedaan maken</button></div>
 
-<script type="module" src="app.js?v=202612182107"></script>
+<script type="module" src="app.js?v=202612182115"></script>
 </body>
 </html>

@@ -117,7 +117,7 @@ export const ANIMALS = {
     colors: { band: 'light-dark(#ff8a1f,#b8560a)', band2: 'light-dark(#ffb25c,#8f430a)', ground: 'light-dark(#69b34c,#3f7a2c)' },
     titles: ['Babycavia', 'Hooiknabbelaar', 'Wortelzoeker', 'Komkommerkenner', 'Paprikaprof', 'Popcornkampioen', 'Tunnelverkenner', 'Paardenbloemplukker', 'Wiekmeester', 'Knuffelkampioen', 'Hooibaal-baas', 'Weidewachter', 'Hooiheld', 'Caviacoach', 'Cavialegende'],
     draw: cavia, sound: wheek,
-    treat: { name: 'een wortel', svg: WORTEL },
+    treat: { name: 'een wortel', svg: WORTEL, crumb: '#f28a1e' }, mouth: [.9, .64],
     say: {
       sleep: 'Zzz… maak me wakker door een taak af te ronden.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een vriendje mee.`,
@@ -132,7 +132,7 @@ export const ANIMALS = {
     colors: { band: 'light-dark(#2f8ed6,#174c7a)', band2: 'light-dark(#79c1f0,#1f6399)', ground: 'light-dark(#e0b45a,#8a6a2c)' },
     titles: ['Babyolifant', 'Pinda-eter', 'Flapoor', 'Stapper', 'Kuddevriend', 'Modderbader', 'Slimme olifant', 'Bananenplukker', 'Grote stapper', 'Savannewandelaar', 'Kuddeleider', 'Wijze olifant', 'Reuzenstapper', 'Savannekoning', 'Olifantenlegende'],
     draw: olifant, sound: olifantGeluid,
-    treat: { name: 'een appel', svg: APPEL },
+    treat: { name: 'een appel', svg: APPEL, crumb: '#fff3d6' }, mouth: [.9, .86],
     say: {
       sleep: 'Zzz… maak me wakker door een taak af te ronden.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een olifant mee.`,
@@ -147,7 +147,7 @@ export const ANIMALS = {
     colors: { band: 'light-dark(#139a8f,#0c5e58)', band2: 'light-dark(#6fd3c6,#127a72)', ground: 'light-dark(#e6c88c,#86703f)' },
     titles: ['Babyschildpad', 'Blaadjeseter', 'Rustige stapper', 'Schildpoetser', 'Zonnebader', 'Volhouder', 'Strandwandelaar', 'Golfjesrijder', 'Zeegrasproever', 'Rotsklimmer', 'Wijze schildpad', 'Oceaanzwemmer', 'Eeuwenoude schildpad', 'Zeekapitein', 'Schildpadlegende'],
     draw: schildpad, sound: schildpadGeluid,
-    treat: { name: 'een aardbei', svg: AARDBEI },
+    treat: { name: 'een aardbei', svg: AARDBEI, crumb: '#e8364a' }, mouth: [.93, .67],
     say: {
       sleep: 'Zzz… ik zit nog in mijn schild. Rond een taak af om me wakker te maken.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een schildpad mee.`,

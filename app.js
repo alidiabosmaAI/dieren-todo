@@ -1,5 +1,5 @@
-import { ANIMALS } from './animals.js?v=202612182107';
-import { createStore, chooseLocal } from './store.js?v=202612182107';
+import { ANIMALS } from './animals.js?v=202612182115';
+import { createStore, chooseLocal } from './store.js?v=202612182115';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -130,7 +130,9 @@ const INBOX_NAME = 'Losse taken';
 const LIST_COLORS = ['#e8590c', '#e03131', '#d6336c', '#9c36b5', '#4263eb', '#1c7ed6', '#0ca678', '#5c940d', '#f08c00', '#868e96'];
 function allLists() {
   const ib = S.lists.find(l => l.id === 'inbox');
-  return [{ id: 'inbox', order: 0, ...ib, name: ib?.name || INBOX_NAME }, ...S.lists.filter(l => l.id !== 'inbox').sort((a, b) => (a.order || 0) - (b.order || 0))];
+  const ls = [{ id: 'inbox', order: 0, ...ib, name: ib?.name || INBOX_NAME }, ...S.lists.filter(l => l.id !== 'inbox').sort((a, b) => (a.order || 0) - (b.order || 0))];
+  // Een lijst zonder gekozen kleur krijgt vanzelf een kleur.
+  return ls.map((l, i) => l.color ? l : { ...l, color: LIST_COLORS[(i * 3 + 5) % LIST_COLORS.length] });
 }
 const listName = id => allLists().find(l => l.id === id)?.name || INBOX_NAME;
 const listColor = id => allLists().find(l => l.id === id)?.color || '';
@@ -280,7 +282,7 @@ function renderLists() {
   vt.readOnly = isSmart; vt.title = isSmart ? '' : 'Klik om de naam te wijzigen';
   $('#delList').hidden = isSmart || view === 'inbox';
   $('#renameList').hidden = isSmart; $('#colorBtn').hidden = isSmart;
-  $('#colorBtn').style.background = listColor(view) || 'var(--band)';
+  $('#colorBtn .cdot').style.background = listColor(view) || 'var(--band)';
   if (isSmart) $('#colorRow').hidden = true;
   $('#colorRow').innerHTML = LIST_COLORS.map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="Kleur ${c}" aria-pressed="${listColor(view) === c}"></button>`).join('');
 }
@@ -446,7 +448,7 @@ function celebrate(from, xp, bonus) {
   const x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top : innerHeight / 2;
   const c = document.createElement('div'); c.className = 'fly cv'; c.style.left = x + 'px'; c.style.top = (y - 30) + 'px'; c.innerHTML = A().draw(Math.floor(Math.random() * 6), 'party');
   const p = document.createElement('div'); p.className = 'fly xp'; p.style.left = (x + 36) + 'px'; p.style.top = (y - 10) + 'px'; p.textContent = `+${xp} XP${bonus ? ' op tijd!' : ''}`;
-  document.body.append(c, p); setTimeout(() => { c.remove(); p.remove(); }, 1300);
+  document.body.append(c, p); setTimeout(() => { c.remove(); p.remove(); }, 1900);
   setTimeout(() => { const m = $('#meadow .cv'); if (m) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }, 350);
 }
 // Subtaak af: het dier krijgt een snoepje (wortel, appel of aardbei).
@@ -467,41 +469,63 @@ function feed(from) {
   snackSound();
   const tr = A().treat;
   if (S.stats.calm || !tr) { toast(`+${STEP_XP} XP`); return; }
-  const all = [...document.querySelectorAll('#meadow .cv')].filter(c => { const b = c.getBoundingClientRect(); return b.bottom > 40 && b.top < innerHeight - 40; });
+  const visible = c => { const b = c.getBoundingClientRect(); return b.bottom > 40 && b.top < innerHeight - 40; };
+  const all = [...document.querySelectorAll('#meadow .cv')].filter(visible);
   let target = all[Math.floor(Math.random() * all.length)], peek = null;
   if (!target) {
-    // De wei is niet in beeld: het dier komt even onderin het scherm kijken.
+    // De wei is niet in beeld: een dier dat je al hebt komt onderin het scherm kijken.
+    const have = Math.max(1, document.querySelectorAll('#meadow .cv').length);
     peek = document.createElement('div'); peek.className = 'peek cv';
-    const have = Math.max(1, document.querySelectorAll('#meadow .cv').length);   // een dier dat je al hebt
     peek.innerHTML = A().draw(Math.floor(Math.random() * have), 'happy');
     document.body.append(peek); target = peek;
   }
   const r = from?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
   const sx = r.left + r.width / 2, sy = r.top;
   const xp = document.createElement('div'); xp.className = 'fly xp small'; xp.style.left = (sx + 18) + 'px'; xp.style.top = (sy - 6) + 'px'; xp.textContent = `+${STEP_XP} XP`;
-  document.body.append(xp); setTimeout(() => xp.remove(), 1300);
-  const tb = target?.getBoundingClientRect();
+  document.body.append(xp); setTimeout(() => xp.remove(), 1900);
+  // Waar zit de mond? (verhouding binnen de tekening van het dier)
+  const svgBox = (peek || target.querySelector('svg')).getBoundingClientRect();
+  const [mx, my] = A().mouth || [.9, .6];
+  const tx = svgBox.left + svgBox.width * mx, ty = svgBox.top + svgBox.height * my;
   const el = document.createElement('div'); el.className = 'treat'; el.innerHTML = tr.svg;
-  el.style.left = sx + 'px'; el.style.top = sy + 'px';
+  el.style.left = tx + 'px'; el.style.top = ty + 'px';
   document.body.append(el);
-  const onScreen = !!tb;
-  const dx = onScreen ? tb.left + tb.width * .8 - sx : 0, dy = onScreen ? tb.top + tb.height * .45 - sy : -80;
-  const anim = el.animate([
-    { transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 },
-    { transform: `translate(calc(-50% + ${dx * .5}px), calc(-50% + ${Math.min(dy, 0) * .5 - 70}px)) scale(1.1) rotate(-20deg)`, opacity: 1, offset: .45 },
-    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.7) rotate(15deg)`, opacity: 1, offset: .9 },
-    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.2)`, opacity: 0 },
-  ], { duration: 900, easing: 'ease-in-out' });
-  anim.onfinish = () => {
-    el.remove();
-    if (!onScreen) return;
-    target.classList.remove('munch'); void target.offsetWidth; target.classList.add('munch');
-    const h = document.createElement('div'); h.className = 'fly heart'; h.textContent = '♥';
-    h.style.left = (tb.left + tb.width * .7) + 'px'; h.style.top = (tb.top) + 'px';
-    document.body.append(h); setTimeout(() => h.remove(), 1200);
-    setTimeout(() => target.classList.remove('munch'), 1000);
-    if (peek) setTimeout(() => { peek.classList.add('away'); setTimeout(() => peek.remove(), 500); }, 1300);
+  const dx = sx - tx, dy = sy - ty, lift = Math.min(sy, ty) - Math.max(sy, ty) - 60;
+  // 1. Het fruit vliegt in een boog naar de mond.
+  const fly = el.animate([
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.6) rotate(0)`, opacity: 0 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.2) rotate(0)`, opacity: 1, offset: .12 },
+    { transform: `translate(calc(-50% + ${dx * .5}px), calc(-50% + ${(dy * .5) + lift * .5}px)) scale(1.3) rotate(-25deg)`, opacity: 1, offset: .55 },
+    { transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1 },
+  ], { duration: 1500, easing: 'ease-in-out', fill: 'forwards' });
+  fly.onfinish = () => {
+    // 2. Het dier eet het fruit op in drie happen.
+    target.classList.add('munch');
+    const say = document.createElement('div'); say.className = 'yum'; say.textContent = 'Mmm!';
+    say.style.left = tx + 'px'; say.style.top = (svgBox.top - 6) + 'px';
+    document.body.append(say);
+    const bite = el.animate([
+      { clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: .2 },
+      { clipPath: 'inset(0 0 0 34%)', offset: .25 }, { clipPath: 'inset(0 0 0 34%)', offset: .5 },
+      { clipPath: 'inset(0 0 0 67%)', offset: .55 }, { clipPath: 'inset(0 0 0 67%)', offset: .8 },
+      { clipPath: 'inset(0 0 0 100%)', offset: .85 }, { clipPath: 'inset(0 0 0 100%)' },
+    ], { duration: 2000, fill: 'forwards' });
+    [450, 1050, 1650].forEach(ms => setTimeout(() => crumbs(tx, ty, tr.crumb || '#f28a1e'), ms));
+    bite.onfinish = () => {
+      el.remove(); say.remove(); target.classList.remove('munch');
+      const h = document.createElement('div'); h.className = 'fly heart'; h.textContent = '♥';
+      h.style.left = (svgBox.left + svgBox.width * .6) + 'px'; h.style.top = svgBox.top + 'px';
+      document.body.append(h); setTimeout(() => h.remove(), 1900);
+      if (peek) setTimeout(() => { peek.classList.add('away'); setTimeout(() => peek.remove(), 600); }, 1400);
+    };
   };
+}
+function crumbs(x, y, color) {
+  for (let k = 0; k < 4; k++) {
+    const c = document.createElement('i'); c.className = 'crumb'; c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.background = color;
+    document.body.append(c);
+    c.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${(Math.random() - .3) * 30}px, ${28 + Math.random() * 18}px)`, opacity: 0 }], { duration: 700, easing: 'ease-in' }).onfinish = () => c.remove();
+  }
 }
 function banner(t, s) {
   if (S.stats.calm) return;
@@ -512,7 +536,7 @@ function parade() {
   if (S.stats.calm) return;
   const w = document.createElement('div'); w.className = 'parade';
   w.innerHTML = Array.from({ length: 7 }, (_, i) => `<div class="cv" style="animation-delay:${i * .28}s;bottom:${8 + (i % 3) * 14}px">${A().draw(i, 'party')}</div>`).join('');
-  document.body.append(w); setTimeout(() => w.remove(), 6000);
+  document.body.append(w); setTimeout(() => w.remove(), 8500);
 }
 
 /* ---------- melding ---------- */
