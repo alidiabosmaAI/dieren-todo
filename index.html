@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dieren To Do</title>
+<meta name="description" content="Takenlijst met eigen lijsten, deadlines en prioriteiten, waarin blije dieren je motiveren.">
+<meta name="theme-color" content="#ff8a1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff8a1f'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='white' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="login" id="login" hidden>
+ <div class="in">
+  <div class="cv" id="loginAnimal"></div>
+  <h1 id="loginTitle">Dieren To Do</h1>
+  <p>Log in om je taken op al je apparaten te bewaren.</p>
+  <div class="pick" id="loginPick" role="group" aria-label="Kies je dier"></div>
+  <button class="btn" id="loginBtn" type="button">Inloggen met Google</button>
+  <p class="err" id="loginErr" hidden></p>
+ </div>
+</section>
+
+<header class="top">
+ <div class="wrap hero">
+  <div class="stage">
+   <div class="brand"><span id="brand">Dieren To Do</span><small id="tagline"></small></div>
+   <div class="bubble" id="bubble">Even je taken ophalen…</div>
+   <div class="meadow" id="meadow"></div>
+   <div class="grass"></div>
+  </div>
+  <section class="stats" aria-label="Voortgang">
+   <div class="lvl"><h2 id="lvlName"></h2><span id="lvlNum">Niveau 1</span></div>
+   <div><div class="bar" title="XP naar volgend niveau"><i id="xpBar" style="width:0"></i></div><div class="row"><span id="xpTxt">0 XP</span><span id="xpNext"></span></div></div>
+   <div><div class="bar goal"><i id="goalBar" style="width:0"></i></div><div class="row"><span id="goalTxt">Dagdoel</span><span class="mini"><label for="goalSel">Doel per dag</label><select id="goalSel"><option>3</option><option selected>5</option><option>8</option><option>10</option><option>15</option></select><button id="soundBtn" type="button" aria-pressed="true">Geluid aan</button></span></div></div>
+   <div class="nums"><div><b id="nToday">0</b>vandaag</div><div><b id="nStreak">0</b>dagen op rij</div><div><b id="nTotal">0</b>totaal</div></div>
+   <div class="badges" id="badges"></div>
+  </section>
+ </div>
+</header>
+
+<div class="wrap app">
+ <aside>
+  <h3>Lijsten</h3>
+  <nav class="lists" id="lists" aria-label="Lijsten"></nav>
+  <form class="newlist" id="newListForm"><input type="text" id="newListName" placeholder="Nieuwe lijst" aria-label="Naam van nieuwe lijst" maxlength="60"><button class="btn" aria-label="Lijst toevoegen">+</button></form>
+  <p class="hint">Sleep een taak naar een lijst om hem te verplaatsen.</p>
+ </aside>
+ <main>
+  <div class="mhead">
+   <input id="viewTitle" aria-label="Naam van de lijst" maxlength="60">
+   <button class="btn ghost" id="delList" type="button" hidden>Lijst verwijderen</button>
+  </div>
+  <form class="add" id="addForm">
+   <input type="text" id="newTask" placeholder="Taak toevoegen" aria-label="Nieuwe taak" maxlength="200">
+   <input type="date" id="newDue" aria-label="Deadline">
+   <div class="prio" id="newPrio" role="group" aria-label="Prioriteit"></div>
+   <button class="btn">Toevoegen</button>
+  </form>
+  <div class="tools">
+   <input type="search" id="search" placeholder="Zoeken in taken" aria-label="Zoeken">
+   <select id="sortSel" aria-label="Sorteren"><option value="prio">Sorteer op prioriteit</option><option value="due">Sorteer op deadline</option></select>
+  </div>
+  <ul class="tasks" id="tasks"></ul>
+  <details class="donebox" id="doneBox"><summary id="doneSum">Afgerond</summary><ul class="tasks" id="doneList"></ul></details>
+ </main>
+</div>
+
+<p class="foot" id="saveInfo"></p>
+<div class="acct">
+ <label for="animalSel">Dier</label><select id="animalSel"></select>
+ <button class="btn ghost" id="exportBtn" type="button">Back-up downloaden</button>
+ <label class="btn ghost" for="importFile">Back-up terugzetten</label><input type="file" id="importFile" accept="application/json,.json">
+ <span id="who"></span>
+ <button class="btn ghost" id="logoutBtn" type="button" hidden>Uitloggen</button>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+ <form id="editForm">
+  <h3>Taak bewerken</h3>
+  <label>Taak<input type="text" id="eTitle" maxlength="200" required></label>
+  <label>Notitie<textarea id="eNotes" rows="3"></textarea></label>
+  <div class="two">
+   <label>Deadline<input type="date" id="eDue"></label>
+   <label>Prioriteit<select id="ePrio"><option value="1">1 · Hoog</option><option value="2">2 · Belangrijk</option><option value="3">3 · Normaal</option><option value="4">4 · Laag</option></select></label>
+  </div>
+  <label>Lijst<select id="eList"></select></label>
+  <div class="acts"><button class="btn warn" type="button" id="eDel">Verwijderen</button><span class="sp"></span><button class="btn ghost" type="button" id="eClose">Annuleren</button><button class="btn">Opslaan</button></div>
+ </form>
+</div>
+<div id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button" hidden>Ongedaan maken</button></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
