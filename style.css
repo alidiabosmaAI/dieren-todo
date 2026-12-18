@@ -370,3 +370,27 @@ body.lsortmode .lists .li.lifting{animation:none}
 @keyframes joyspin{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(4px) scale(1.1,.88)}55%{transform:translateY(-70px) rotate(calc(var(--r) * 360deg))}80%{transform:translateY(0) scale(1.08,.92)}}
 .joyfx{position:absolute;bottom:60px;pointer-events:none;animation:joyfx 2.2s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.3)}
 @keyframes joyfx{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translateY(-200px) scale(1.2) rotate(20deg);opacity:0}}
+
+/* eigen feestgedrag per dier */
+@keyframes popcorn{0%,40%,100%{transform:translateY(0) rotate(0) scale(1,1)}4%{transform:translateY(2px) scale(1.12,.86)}12%{transform:translateY(-42px) rotate(-16deg) scale(.96,1.06)}18%{transform:translateY(-48px) rotate(18deg)}26%{transform:translateY(0) rotate(0) scale(1.1,.9)}32%{transform:translateY(0) scale(1,1)}}
+@keyframes turtlecheer{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-5deg)}60%{transform:translateY(-6px) rotate(5deg)}}
+@keyframes trunkup{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-75deg)}}
+@keyframes elestep{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-8px) rotate(-3deg)}50%{transform:translateY(0)}75%{transform:translateY(-8px) rotate(3deg)}}
+/* cavia: popcornen */
+.meadow[data-a=cavia].mood-party .cv{animation:popcorn 1.8s ease-out infinite}
+.meadow[data-a=cavia].mood-party .cv:nth-child(2n){animation-duration:2.3s}
+.meadow[data-a=cavia].mood-party .cv:nth-child(3n){animation-duration:2.7s}
+.meadow[data-a=cavia].mood-happy .cv{animation:popcorn 3.6s ease-out infinite}
+.meadow[data-a=cavia] .cv.pop{animation:popcorn 1.3s ease-out 2!important}
+.mega[data-a=cavia] .joy,.mega[data-a=cavia] .joy:nth-child(3n){animation:popcorn 1.4s ease-out infinite;animation-delay:var(--d)}
+.mega[data-a=cavia] .joy:nth-child(2n){animation-duration:1.8s}
+/* schildpad: rustig wiebelen, niet springen */
+.meadow[data-a=schildpad] .cv.pop{animation:turtlecheer 2.6s ease-in-out 1!important}
+.mega[data-a=schildpad] .joy,.mega[data-a=schildpad] .joy:nth-child(3n){animation:turtlecheer 3s ease-in-out infinite;animation-delay:var(--d)}
+.mega[data-a=schildpad] .joy .head{animation:nod 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 100%}
+/* olifant: slurf omhoog en toeteren */
+.meadow[data-a=olifant] .cv.pop{animation:elestep 1.6s ease-in-out 2!important}
+.meadow[data-a=olifant] .cv.pop .trunk{animation:trunkup 1.6s ease-in-out 2!important}
+.mega[data-a=olifant] .joy,.mega[data-a=olifant] .joy:nth-child(3n){animation:elestep 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.mega[data-a=olifant] .joy .trunk{animation:trunkup 1.6s ease-in-out infinite;animation-delay:var(--d);transform-box:fill-box;transform-origin:0% 0%}
+.mega[data-a=olifant] .joy .ear{animation:flap 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 50%}

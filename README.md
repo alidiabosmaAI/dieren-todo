@@ -4,7 +4,7 @@ Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sor
 
 Er zijn 15 niveaus per dier; daarna tellen ze door (bijvoorbeeld "Cavialegende 2"). Onder de XP-balk kies je of je niveau doorloopt of elke maandag opnieuw begint. Met "Opnieuw beginnen" zet je je niveau terug naar 1.
 
-**Mijlpalen:** er zijn ruim 40 mijlpalen, zoals 100 taken, 20 taken op één dag, 50 subtaken, 14 dagen op rij en niveau 10. Bij elke mijlpaal komt er een groot feest met vuurwerk en dansende dieren. Tik op een behaalde badge om het feest nog een keer te zien.
+**Mijlpalen:** 12 mijlpalen: 1, 10, 50, 100, 250, 500 en 1000 taken, 7 en 30 dagen op rij, je eerste en tiende dagdoel, en niveau 10. Bij elke mijlpaal komt er een groot feest met vuurwerk en dansende dieren. Tik op een behaalde badge om het feest nog een keer te zien.
 
 Hoeveel dieren er in de wei staan, hangt af van je dagdoel: bij de start is er 1, en als je je dagdoel haalt zijn het er 6. Met een doel van 15 komt er dus elke 3 taken een dier bij. Met "Nieuwe ronde" (onder de balk van het dagdoel) begint de wei weer met 1 dier en kun je je dagdoel nog een keer halen.
 

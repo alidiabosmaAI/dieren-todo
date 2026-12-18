@@ -6,6 +6,7 @@ const CHEERS = ['Wat een topper!', 'Ongelofelijk goed bezig!', 'Hoera, hoera, ho
 export function megaFeest({ title, text, animal, sound, onClose }) {
   const ov = document.createElement('div');
   ov.className = 'mega';
+  ov.dataset.a = animal.key;
   ov.setAttribute('role', 'dialog');
   ov.setAttribute('aria-label', title);
   const herd = Array.from({ length: 6 }, (_, i) => `<div class="joy" style="--d:${(i * .13).toFixed(2)}s;--r:${i % 2 ? -1 : 1}">${animal.draw(i, 'party')}</div>`).join('');
@@ -59,14 +60,14 @@ export function megaFeest({ title, text, animal, sound, onClose }) {
   const stage = ov.querySelector('.stage2');
   const bubbles = setInterval(() => {
     const h = document.createElement('span'); h.className = 'joyfx';
-    h.textContent = Math.random() < .6 ? '♥' : '★';
+    h.textContent = animal.key === 'olifant' && Math.random() < .5 ? '♪' : Math.random() < .6 ? '♥' : '★';
     h.style.left = (5 + Math.random() * 90) + '%';
     h.style.color = Math.random() < .6 ? '#ff5c8a' : '#ffd23f';
     h.style.fontSize = (18 + Math.random() * 18) + 'px';
     stage.append(h); setTimeout(() => h.remove(), 2200);
   }, 140);
 
-  if (sound) fanfare(sound);
+  if (sound) { fanfare(sound); if (animal.key === 'olifant') setTimeout(() => toeter(sound), 1300); }
 
   let closed = false;
   function close() {
@@ -98,4 +99,18 @@ function pop(ac) {
   const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
   f.type = 'lowpass'; f.frequency.value = 900 + Math.random() * 900;
   g.gain.value = .05; s.buffer = buf; s.connect(f).connect(g).connect(ac.destination); s.start(t);
+}
+// Olifant: een heldere, korte trompetstoot (hoog, zodat het niet laag en brommerig klinkt).
+function toeter(ac) {
+  const t = ac.currentTime + .02;
+  [[0, 620, 880], [.32, 700, 990]].forEach(([d, f0, f1]) => {
+    const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o2.type = 'square';
+    o.frequency.setValueAtTime(f0, t + d); o.frequency.exponentialRampToValueAtTime(f1, t + d + .12);
+    o2.frequency.setValueAtTime(f0 * 2, t + d); o2.frequency.exponentialRampToValueAtTime(f1 * 2, t + d + .12);
+    bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 1.2;
+    g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.06, t + d + .03); g.gain.setValueAtTime(.06, t + d + .2); g.gain.exponentialRampToValueAtTime(.001, t + d + .3);
+    o.connect(bp); o2.connect(bp); bp.connect(g).connect(ac.destination);
+    o.start(t + d); o2.start(t + d); o.stop(t + d + .32); o2.stop(t + d + .32);
+  });
 }

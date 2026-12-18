@@ -1,6 +1,6 @@
-import { ANIMALS } from './animals.js?v=202612182147';
-import { megaFeest } from './feest.js?v=202612182147';
-import { createStore, chooseLocal } from './store.js?v=202612182147';
+import { ANIMALS } from './animals.js?v=202612182151';
+import { megaFeest } from './feest.js?v=202612182151';
+import { createStore, chooseLocal } from './store.js?v=202612182151';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -272,13 +272,10 @@ function renderStats() {
 }
 /* ---------- mijlpalen ---------- */
 const MILES = [
-  ...[1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000].map(n => ({ id: 't' + n, n, label: n === 1 ? 'Eerste taak' : `${n} taken`, of: st => st.total || 0, unit: 'taken' })),
-  ...[5, 10, 20, 30, 50].map(n => ({ id: 'd' + n, n, label: `${n} taken op één dag`, of: () => todayCount(), unit: 'taken vandaag' })),
-  ...[10, 50, 100, 250, 500].map(n => ({ id: 'st' + n, n, label: `${n} subtaken`, of: st => st.stepsDone || 0, unit: 'subtaken' })),
-  ...[3, 7, 14, 30, 60, 100].map(n => ({ id: 's' + n, n, label: n === 7 ? 'Week vol' : `${n} dagen op rij`, of: () => streak(), unit: 'dagen op rij' })),
-  ...[1, 5, 10, 25, 50, 100].map(n => ({ id: 'g' + n, n, label: n === 1 ? 'Dagdoel gehaald' : `${n}× dagdoel`, of: st => st.goalDays || 0, unit: 'keer dagdoel' })),
-  ...[2, 3, 5].map(n => ({ id: 'r' + n, n, label: `${n} rondes op één dag`, of: st => roundNo(st), unit: 'rondes vandaag' })),
-  ...[5, 10, 15, 20, 30].map(n => ({ id: 'l' + n, n, label: `Niveau ${n}`, of: st => level(st.xp || 0), unit: 'niveau' })),
+  ...[1, 10, 50, 100, 250, 500, 1000].map(n => ({ id: 't' + n, n, label: n === 1 ? 'Eerste taak' : `${n} taken`, of: st => st.total || 0, unit: 'taken' })),
+  ...[7, 30].map(n => ({ id: 's' + n, n, label: n === 7 ? 'Week vol' : `${n} dagen op rij`, of: () => streak(), unit: 'dagen op rij' })),
+  ...[1, 10].map(n => ({ id: 'g' + n, n, label: n === 1 ? 'Dagdoel gehaald' : `${n}× dagdoel`, of: st => st.goalDays || 0, unit: 'keer dagdoel' })),
+  { id: 'l10', n: 10, label: 'Niveau 10', of: st => level(st.xp || 0), unit: 'niveau' },
 ];
 const earnedNow = st => MILES.filter(m => m.of(st) >= m.n).map(m => m.id);
 let showAllMiles = false, feestQueue = [], feestBusy = false;
