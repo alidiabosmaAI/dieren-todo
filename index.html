@@ -2,25 +2,32 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dieren To Do</title>
 <meta name="description" content="Takenlijst met eigen lijsten, deadlines en prioriteiten, waarin blije dieren je motiveren.">
 <meta name="theme-color" content="#ff8a1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff8a1f'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='white' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="To Do">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <section class="login" id="login" hidden>
- <div class="in">
+ <form class="in" id="loginForm">
   <div class="cv" id="loginAnimal"></div>
   <h1 id="loginTitle">Dieren To Do</h1>
-  <p>Log in om je taken op al je apparaten te bewaren.</p>
+  <p>Log in om je taken op al je apparaten te zien.</p>
   <div class="pick" id="loginPick" role="group" aria-label="Kies je dier"></div>
-  <button class="btn" id="loginBtn" type="button">Inloggen met Google</button>
+  <label class="fld">E-mailadres<input type="email" id="loginEmail" autocomplete="username" required></label>
+  <label class="fld">Wachtwoord<input type="password" id="loginPass" autocomplete="current-password" required></label>
+  <button class="btn" id="loginBtn">Inloggen</button>
   <p class="err" id="loginErr" hidden></p>
- </div>
+  <p class="small">Nog geen account of wachtwoord vergeten? De beheerder van de app maakt dat voor je in orde.</p>
+ </form>
 </section>
 
 <header class="top">
@@ -34,8 +41,8 @@
   <section class="stats" aria-label="Voortgang">
    <div class="lvl"><h2 id="lvlName"></h2><span id="lvlNum">Niveau 1</span></div>
    <div><div class="bar" title="XP naar volgend niveau"><i id="xpBar" style="width:0"></i></div><div class="row"><span id="xpTxt">0 XP</span><span id="xpNext"></span></div></div>
-   <div><div class="bar goal"><i id="goalBar" style="width:0"></i></div><div class="row"><span id="goalTxt">Dagdoel</span><span class="mini"><label for="goalSel">Doel per dag</label><select id="goalSel"><option>3</option><option selected>5</option><option>8</option><option>10</option><option>15</option></select><button id="soundBtn" type="button" aria-pressed="true">Geluid aan</button></span></div></div>
-   <div class="nums"><div><b id="nToday">0</b>vandaag</div><div><b id="nStreak">0</b>dagen op rij</div><div><b id="nTotal">0</b>totaal</div></div>
+   <div><div class="bar goal"><i id="goalBar" style="width:0"></i></div><div class="row"><span id="goalTxt">Dagdoel</span><span class="mini"><label for="goalSel">Doel per dag</label><select id="goalSel"><option>1</option><option>3</option><option selected>5</option><option>8</option><option>10</option><option>15</option></select></span></div></div>
+   <div class="nums"><div><b id="nToday">0</b>vandaag</div><div title="Eén rustdag per week mag, dan loopt je reeks gewoon door."><b id="nStreak">0</b>dagen op rij</div><div><b id="nTotal">0</b>totaal</div></div>
    <div class="badges" id="badges"></div>
   </section>
  </div>
@@ -54,15 +61,19 @@
    <button class="btn ghost" id="delList" type="button" hidden>Lijst verwijderen</button>
   </div>
   <form class="add" id="addForm">
-   <input type="text" id="newTask" placeholder="Taak toevoegen" aria-label="Nieuwe taak" maxlength="200">
+   <input type="text" id="newTask" placeholder="Taak toevoegen, bijv. mail Jan morgen !1" aria-label="Nieuwe taak" maxlength="200" autocomplete="off">
    <input type="date" id="newDue" aria-label="Deadline">
    <div class="prio" id="newPrio" role="group" aria-label="Prioriteit"></div>
    <button class="btn">Toevoegen</button>
   </form>
+  <p class="parse" id="parseHint" aria-live="polite"></p>
   <div class="tools">
    <input type="search" id="search" placeholder="Zoeken in taken" aria-label="Zoeken">
-   <select id="sortSel" aria-label="Sorteren"><option value="prio">Sorteer op prioriteit</option><option value="due">Sorteer op deadline</option></select>
+   <select id="sortSel" aria-label="Sorteren en filteren"><option value="prio">Sorteer op prioriteit</option><option value="due">Sorteer op deadline</option><option value="quick">Alleen snelle klusjes</option></select>
+   <button class="btn ghost" id="mailBtn" type="button">E-mail plakken</button>
+   <button class="btn ghost" id="focusBtn" type="button">Focus</button>
   </div>
+  <p class="nudge" id="nudge" hidden></p>
   <ul class="tasks" id="tasks"></ul>
   <details class="donebox" id="doneBox"><summary id="doneSum">Afgerond</summary><ul class="tasks" id="doneList"></ul></details>
  </main>
@@ -71,25 +82,81 @@
 <p class="foot" id="saveInfo"></p>
 <div class="acct">
  <label for="animalSel">Dier</label><select id="animalSel"></select>
+ <button class="btn ghost" id="soundBtn" type="button" aria-pressed="true">Geluid aan</button>
+ <button class="btn ghost" id="calmBtn" type="button" aria-pressed="false">Rustige weergave uit</button>
  <button class="btn ghost" id="exportBtn" type="button">Back-up downloaden</button>
  <label class="btn ghost" for="importFile">Back-up terugzetten</label><input type="file" id="importFile" accept="application/json,.json">
  <span id="who"></span>
  <button class="btn ghost" id="logoutBtn" type="button" hidden>Uitloggen</button>
 </div>
 
+<!-- taak bewerken -->
 <div class="sheet" id="sheet" hidden>
  <form id="editForm">
   <h3>Taak bewerken</h3>
   <label>Taak<input type="text" id="eTitle" maxlength="200" required></label>
   <label>Notitie<textarea id="eNotes" rows="3"></textarea></label>
+  <div class="steps">
+   <span class="lab">Stapjes</span>
+   <ul id="eSteps"></ul>
+   <div class="addstep"><input type="text" id="eStepNew" placeholder="Stapje toevoegen" aria-label="Stapje toevoegen" maxlength="120"><button class="btn ghost" type="button" id="eStepAdd">Toevoegen</button></div>
+  </div>
   <div class="two">
    <label>Deadline<input type="date" id="eDue"></label>
    <label>Prioriteit<select id="ePrio"><option value="1">1 · Hoog</option><option value="2">2 · Belangrijk</option><option value="3">3 · Normaal</option><option value="4">4 · Laag</option></select></label>
   </div>
-  <label>Lijst<select id="eList"></select></label>
+  <div class="two">
+   <label>Hoe lang duurt het?<select id="eEst"><option value="">Weet ik niet</option><option value="5">5 minuten</option><option value="15">15 minuten</option><option value="30">30 minuten</option><option value="60">1 uur</option><option value="120">2 uur of meer</option></select></label>
+   <label>Lijst<select id="eList"></select></label>
+  </div>
+  <div class="quick">
+   <button class="btn ghost" type="button" id="eToday">Op mijn dag zetten</button>
+   <button class="btn ghost" type="button" id="eTomorrow">Naar morgen</button>
+  </div>
   <div class="acts"><button class="btn warn" type="button" id="eDel">Verwijderen</button><span class="sp"></span><button class="btn ghost" type="button" id="eClose">Annuleren</button><button class="btn">Opslaan</button></div>
  </form>
 </div>
+
+<!-- e-mail plakken -->
+<div class="sheet" id="mailSheet" hidden>
+ <form id="mailForm">
+  <h3>E-mail als taak opslaan</h3>
+  <p class="small">Kopieer de e-mail in Outlook en plak hem hieronder. De app haalt het onderwerp en de afzender eruit.</p>
+  <div class="pastebox">
+   <textarea id="mText" rows="5" placeholder="Plak hier de e-mail" aria-label="Geplakte e-mail"></textarea>
+   <button class="btn ghost" type="button" id="mPaste">Plakken</button>
+  </div>
+  <label>Taak<input type="text" id="mTitle" maxlength="200" required></label>
+  <label>Notitie<textarea id="mNotes" rows="4"></textarea></label>
+  <label class="check"><input type="checkbox" id="mShort"> Alleen onderwerp en afzender bewaren, niet de tekst van de e-mail</label>
+  <div class="two">
+   <label>Deadline<input type="date" id="mDue"></label>
+   <label>Prioriteit<select id="mPrio"><option value="1">1 · Hoog</option><option value="2">2 · Belangrijk</option><option value="3" selected>3 · Normaal</option><option value="4">4 · Laag</option></select></label>
+  </div>
+  <label>Lijst<select id="mList"></select></label>
+  <div class="acts"><span class="sp"></span><button class="btn ghost" type="button" id="mClose">Annuleren</button><button class="btn">Opslaan als taak</button></div>
+ </form>
+</div>
+
+<!-- focus -->
+<section class="focus" id="focus" hidden aria-label="Focusmodus">
+ <div class="fin">
+  <p class="flab" id="fLab">Nu doen</p>
+  <h2 id="fTitle"></h2>
+  <p class="fmeta" id="fMeta"></p>
+  <p class="fnotes" id="fNotes"></p>
+  <ul class="fsteps" id="fSteps"></ul>
+  <div class="timer" id="fTimer" hidden><b id="fTime">10:00</b><span id="fTimeTxt">Gewoon beginnen. Na 10 minuten mag je stoppen.</span></div>
+  <div class="facts">
+   <button class="btn" type="button" id="fDone">Klaar</button>
+   <button class="btn ghost" type="button" id="fStart">Start 10 minuten</button>
+   <button class="btn ghost" type="button" id="fNext">Andere taak</button>
+   <button class="btn ghost" type="button" id="fTomorrow">Naar morgen</button>
+  </div>
+  <button class="btn ghost fclose" type="button" id="fClose">Stoppen</button>
+ </div>
+</section>
+
 <div id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button" hidden>Ongedaan maken</button></div>
 
 <script type="module" src="app.js"></script>

@@ -8,9 +8,11 @@ const today = () => ymd(new Date());
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nice = d => parse(d).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
 const PRIO = { 1: 'Hoog', 2: 'Belangrijk', 3: 'Normaal', 4: 'Laag' };
 const XP = { 1: 40, 2: 30, 3: 20, 4: 10 };
-const DEF_STATS = { xp: 0, total: 0, byDay: {}, goal: 5, goalDays: 0, sound: true, animal: null };
+const STEP_XP = 5, START_XP = 5;
+const DEF_STATS = { xp: 0, total: 0, byDay: {}, goal: 5, goalDays: 0, sound: true, calm: false, animal: null };
 const AKEY = 'dierenTodo.dier';
 
 let S = { lists: [], tasks: [], stats: { ...DEF_STATS } };
@@ -53,9 +55,10 @@ const delTask = id => store?.put('tasks', id, null);
 const saveList = l => store?.put('lists', l.id, l);
 const delListDoc = id => store?.put('lists', id, null);
 const saveStats = () => store?.put('meta', 'stats', S.stats);
+const addXp = n => { S.stats = { ...S.stats, xp: Math.max(0, (S.stats.xp || 0) + n) }; saveStats(); renderStats(); };
 
 function checkReady() {
-  if (!ready && got.t && got.l && got.s) { ready = true; }
+  if (!ready && got.t && got.l && got.s) ready = true;
   render();
 }
 async function boot() {
@@ -66,13 +69,13 @@ async function boot() {
     onAuth(user) {
       ready = false; got = { t: 0, l: 0, s: 0 };
       S = { lists: [], tasks: [], stats: { ...DEF_STATS } };
-      if (!user) { $('#login').hidden = false; return; }
+      if (!user) { $('#login').hidden = false; setTimeout(() => $('#loginEmail').focus()); return; }
       $('#login').hidden = true;
       $('#who').textContent = user.local ? '' : `Ingelogd als ${user.name}`;
       $('#logoutBtn').hidden = !!user.local;
       $('#saveInfo').textContent = user.local
-        ? 'Je taken worden nu alleen in deze browser bewaard. Koppel Firebase om ze op al je apparaten te hebben.'
-        : 'Je taken worden online bewaard en zijn op al je apparaten te zien.';
+        ? 'Je taken worden nu alleen in deze browser bewaard.'
+        : 'Je taken worden bewaard op je eigen server en zijn op al je apparaten te zien.';
       renderTasks();
     },
     onTasks(arr) { S.tasks = arr; got.t = 1; checkReady(); },
@@ -80,12 +83,18 @@ async function boot() {
     onMeta(m) {
       S.stats = { ...DEF_STATS, ...(m || {}) };
       got.s = 1;
+      document.documentElement.classList.toggle('calm', !!S.stats.calm);
       if (!urlAnimal && S.stats.animal && S.stats.animal !== animal && ANIMALS[S.stats.animal]) {
         animal = S.stats.animal;
         try { localStorage.setItem(AKEY, animal); } catch (e) { /* niet erg */ }
         applyAnimal();
       }
       checkReady();
+    },
+    onSync(state) {
+      $('#saveInfo').textContent = state === 'wacht'
+        ? 'Geen verbinding. Je wijzigingen worden opgeslagen zodra je weer online bent. Sluit de app nog niet.'
+        : 'Je taken worden bewaard op je eigen server en zijn op al je apparaten te zien.';
     },
     onError(msg) {
       if (!$('#login').hidden) { $('#loginErr').textContent = msg; $('#loginErr').hidden = false; }
@@ -103,11 +112,25 @@ const listName = id => allLists().find(l => l.id === id)?.name || 'Taken';
 const level = xp => { let L = 1; while (xp >= 50 * L * (L + 1)) L++; return L; };
 const lvlStart = L => 50 * (L - 1) * L;
 const titleFor = L => { const t = A().titles; return t[Math.min(L - 1, t.length - 1)]; };
-function streak() { const b = S.stats.byDay || {}; let d = today(), n = 0; if (!b[d]) d = addDays(d, -1); while (b[d] > 0) { n++; d = addDays(d, -1); } return n; }
+// Reeks: één rustdag per week mag, dan loopt hij gewoon door.
+function streak() {
+  const b = S.stats.byDay || {};
+  let d = today(), n = 0, rest = 0;
+  if (!b[d]) d = addDays(d, -1);
+  for (let i = 0; i < 800; i++) {
+    if (b[d] > 0) n++;
+    else if (n > 0 && rest < 1 + Math.floor(n / 7) && b[addDays(d, -1)] > 0) rest++;
+    else break;
+    d = addDays(d, -1);
+  }
+  return n;
+}
 const todayCount = () => (S.stats.byDay || {})[today()] || 0;
+const isPicked = t => t.myDay === today();
+const isLate = t => !t.done && t.due && t.due < today();
 function inView(t) {
   if (view === 'all') return true;
-  if (view === 'today') return t.due && t.due <= today();
+  if (view === 'today') return isPicked(t) || (t.due && t.due <= today());
   return (t.listId || 'inbox') === view;
 }
 const dueKey = t => t.due || '9999-99-99';
@@ -120,9 +143,41 @@ function dueLabel(due) {
   const diff = Math.round((parse(due) - parse(today())) / 864e5);
   if (diff === 0) return ['Vandaag', 'soon'];
   if (diff === 1) return ['Morgen', 'soon'];
-  if (diff === -1) return ['Gisteren · te laat', 'late'];
-  if (diff < 0) return [`${-diff} dagen te laat`, 'late'];
-  return [parse(due).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }), ''];
+  if (diff === -1) return ['Was voor gisteren', 'late'];
+  if (diff < 0) return [`Was voor ${nice(due)}`, 'late'];
+  return [nice(due), ''];
+}
+const estLabel = m => !m ? '' : m >= 120 ? '2 uur of meer' : m >= 60 ? `${m / 60} uur` : `${m} min`;
+
+/* ---------- snel invoeren: "mail Jan morgen !1 15m" ---------- */
+const DAYS = { zondag: 0, zo: 0, maandag: 1, ma: 1, dinsdag: 2, di: 2, woensdag: 3, wo: 3, donderdag: 4, do: 4, vrijdag: 5, vr: 5, zaterdag: 6, za: 6 };
+function quickParse(text) {
+  let s = ' ' + text + ' ', due = null, prio = null, est = null;
+  const take = (re, fn) => { const m = s.match(re); if (m) { fn(m); s = s.replace(m[0], ' '); } };
+  take(/\s!([1-4])(?=\s)/, m => { prio = +m[1]; });
+  take(/\s(\d{1,3})\s?(m|min|minuten|u|uur)(?=\s)/i, m => { est = /^u/i.test(m[2]) ? +m[1] * 60 : +m[1]; });
+  take(/\s(vandaag)(?=\s)/i, () => { due = today(); });
+  take(/\s(overmorgen)(?=\s)/i, () => { due = addDays(today(), 2); });
+  take(/\s(morgen)(?=\s)/i, () => { due = addDays(today(), 1); });
+  take(/\s(volgende week)(?=\s)/i, () => { due = addDays(today(), 7); });
+  take(/\s(?:op\s)?(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)(?=\s)/i, m => {
+    const want = DAYS[m[1].toLowerCase()], now = new Date().getDay();
+    due = addDays(today(), ((want - now + 7) % 7) || 7);
+  });
+  take(/\s(\d{1,2})[-/](\d{1,2})(?=\s)/, m => {
+    const t = new Date(); let d = new Date(t.getFullYear(), +m[2] - 1, +m[1]);
+    if (d.getMonth() !== +m[2] - 1) return;
+    if (ymd(d) < today()) d = new Date(t.getFullYear() + 1, +m[2] - 1, +m[1]);
+    due = ymd(d);
+  });
+  return { title: s.replace(/\s+/g, ' ').trim(), due, prio, est };
+}
+function showParseHint() {
+  const v = $('#newTask').value, p = quickParse(v), bits = [];
+  if (p.due) bits.push(`deadline ${dueLabel(p.due)[0].toLowerCase()}`);
+  if (p.prio) bits.push(`prioriteit ${p.prio}`);
+  if (p.est) bits.push(estLabel(p.est));
+  $('#parseHint').textContent = bits.length && p.title ? `Wordt: “${p.title}” · ${bits.join(' · ')}` : '';
 }
 
 /* ---------- render ---------- */
@@ -142,6 +197,8 @@ function renderStats() {
   $('#nToday').textContent = n; $('#nStreak').textContent = sk; $('#nTotal').textContent = st.total || 0;
   $('#soundBtn').textContent = st.sound === false ? 'Geluid uit' : 'Geluid aan';
   $('#soundBtn').setAttribute('aria-pressed', String(st.sound !== false));
+  $('#calmBtn').textContent = st.calm ? 'Rustige weergave aan' : 'Rustige weergave uit';
+  $('#calmBtn').setAttribute('aria-pressed', String(!!st.calm));
   const tot = st.total || 0;
   const B = [['Eerste taak', tot >= 1], ['10 taken', tot >= 10], ['50 taken', tot >= 50], ['100 taken', tot >= 100], ['3 dagen op rij', sk >= 3], ['Week vol', sk >= 7], ['Dagdoel gehaald', (st.goalDays || 0) >= 1], ['Niveau 5', L >= 5]];
   $('#badges').innerHTML = B.map(([t, ok]) => `<span class="badge${ok ? ' ok' : ''}" title="${ok ? 'Behaald' : 'Nog niet behaald'}">${t}</span>`).join('');
@@ -160,55 +217,84 @@ function renderMeadow() {
 }
 function renderLists() {
   const open = S.tasks.filter(t => !t.done);
-  const cnt = id => open.filter(t => id === 'all' ? 1 : id === 'today' ? t.due && t.due <= today() : (t.listId || 'inbox') === id).length;
+  const cnt = id => open.filter(t => id === 'all' ? 1 : id === 'today' ? isPicked(t) || (t.due && t.due <= today()) : (t.listId || 'inbox') === id).length;
   const item = (id, name, smart) => `<button class="li${smart ? ' smart' : ''}${view === id ? ' on' : ''}" data-list="${esc(id)}" type="button"><span class="dot"></span><span>${esc(name)}</span><span class="n">${cnt(id) || ''}</span></button>`;
-  const smart = view === 'all' || view === 'today';
-  if (!smart && ready && !allLists().some(l => l.id === view)) view = 'all';
-  $('#lists').innerHTML = item('all', 'Alle taken', 1) + item('today', 'Vandaag en te laat', 1) + '<div class="sep"></div>' + allLists().map(l => item(l.id, l.name, 0)).join('');
+  if (view !== 'all' && view !== 'today' && ready && !allLists().some(l => l.id === view)) view = 'all';
+  $('#lists').innerHTML = item('all', 'Alle taken', 1) + item('today', 'Mijn dag', 1) + '<div class="sep"></div>' + allLists().map(l => item(l.id, l.name, 0)).join('');
   const isSmart = view === 'all' || view === 'today';
   const vt = $('#viewTitle');
-  const title = view === 'all' ? 'Alle taken' : view === 'today' ? 'Vandaag en te laat' : listName(view);
+  const title = view === 'all' ? 'Alle taken' : view === 'today' ? 'Mijn dag' : listName(view);
   if (document.activeElement !== vt) vt.value = title;
   vt.readOnly = isSmart; vt.title = isSmart ? '' : 'Klik om de naam te wijzigen';
   $('#delList').hidden = isSmart || view === 'inbox';
 }
+const STAR = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></svg>';
 function taskHTML(t) {
   const [dl, dc] = dueLabel(t.due);
   const meta = [];
   if (view === 'all' || view === 'today') meta.push(`<span>${esc(listName(t.listId || 'inbox'))}</span>`);
   if (dl && !t.done) meta.push(`<span class="${dc}">${esc(dl)}</span>`);
+  if (t.est && !t.done) meta.push(`<span>${esc(estLabel(t.est))}</span>`);
+  const steps = t.steps || [];
+  if (steps.length) meta.push(`<span>${steps.filter(s => s.done).length}/${steps.length} stapjes</span>`);
+  if (t.source === 'email') meta.push('<span class="tag">e-mail</span>');
   if (t.done && t.doneAt) meta.push(`<span>afgerond ${esc(parse(t.doneAt).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }))}</span>`);
-  if (t.notes) meta.push('<span>notitie</span>');
+  const note = (t.notes || '').split('\n').find(x => x.trim()) || '';
   const p = [1, 2, 3, 4].includes(+t.prio) ? +t.prio : 3;
   return `<li class="task${t.done ? ' done' : ''}" style="--c:var(--p${p})" data-id="${esc(t.id)}" draggable="${!t.done}">
  <button class="chk" type="button" data-act="done" aria-label="${t.done ? 'Markeer als niet af' : 'Markeer als af'}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
- <button class="body" type="button" data-act="edit"><div class="ttl">${esc(t.title)}</div>${meta.length ? `<div class="meta">${meta.join('')}</div>` : ''}</button>
+ <button class="body" type="button" data-act="edit"><div class="ttl">${esc(t.title)}</div>${note ? `<div class="note">${esc(note)}</div>` : ''}${meta.length ? `<div class="meta">${meta.join('')}</div>` : ''}</button>
+ <button class="star" type="button" data-act="star" aria-pressed="${isPicked(t)}" title="${isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten'}" aria-label="${isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten'}">${STAR}</button>
  <button class="pb" type="button" data-act="prio" title="Prioriteit ${p} · ${PRIO[p]} (klik om te wijzigen)" aria-label="Prioriteit ${p}, klik om te wijzigen">${p}</button></li>`;
 }
-function renderTasks() {
-  if (!ready) { $('#tasks').innerHTML = '<li class="empty">Je taken worden geladen…</li>'; $('#doneBox').hidden = true; return; }
+function visibleOpen() {
   const ql = q.trim().toLowerCase();
-  const vis = S.tasks.filter(t => inView(t) && (!ql || (t.title + ' ' + (t.notes || '')).toLowerCase().includes(ql)));
-  const open = vis.filter(t => !t.done).sort(cmp);
-  const done = vis.filter(t => t.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || '') || (b.created || 0) - (a.created || 0));
-  let h = '', g = null;
-  for (const t of open) {
-    const k = sortBy === 'prio' ? t.prio : null;
-    if (k !== null && k !== g) { g = k; h += `<li class="grp" style="--c:var(--p${k})">Prioriteit ${k} · ${PRIO[k]}</li>`; }
-    h += taskHTML(t);
+  return S.tasks.filter(t => !t.done && inView(t)
+    && (sortBy !== 'quick' || (t.est && t.est <= 15))
+    && (!ql || (t.title + ' ' + (t.notes || '')).toLowerCase().includes(ql)));
+}
+function renderTasks() {
+  if (!ready) { $('#tasks').innerHTML = '<li class="empty">Je taken worden geladen…</li>'; $('#doneBox').hidden = true; $('#nudge').hidden = true; return; }
+  const ql = q.trim().toLowerCase();
+  const open = visibleOpen().sort(cmp);
+  const done = S.tasks.filter(t => t.done && inView(t) && (!ql || (t.title + ' ' + (t.notes || '')).toLowerCase().includes(ql)))
+    .sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || '') || (b.created || 0) - (a.created || 0));
+  let h = '';
+  if (view === 'today') {
+    const picked = open.filter(isPicked), rest = open.filter(t => !isPicked(t));
+    if (picked.length) h += '<li class="grp" style="--c:var(--acc)">Gekozen voor vandaag</li>' + picked.map(taskHTML).join('');
+    if (rest.length) h += '<li class="grp" style="--c:var(--band)">Deadline vandaag of eerder</li>' + rest.map(taskHTML).join('');
+  } else {
+    let g = null;
+    for (const t of open) {
+      const k = sortBy === 'due' ? null : t.prio;
+      if (k !== null && k !== g) { g = k; h += `<li class="grp" style="--c:var(--p${k})">Prioriteit ${k} · ${PRIO[k]}</li>`; }
+      h += taskHTML(t);
+    }
   }
-  $('#tasks').innerHTML = h || `<li class="empty"><span class="cv">${A().draw(2, 'happy')}</span>${ql ? 'Geen taken gevonden.' : done.length ? 'Alles af in deze lijst. Mooi werk!' : 'Nog geen taken. Voeg hierboven je eerste taak toe.'}</li>`;
+  const emptyTxt = ql ? 'Geen taken gevonden.'
+    : sortBy === 'quick' ? 'Geen snelle klusjes. Geef taken een tijd van 5 of 15 minuten om ze hier te zien.'
+    : view === 'today' ? 'Nog niets voor vandaag. Tik op het sterretje bij een taak om hem op je dag te zetten. Kies er niet meer dan 3.'
+    : done.length ? 'Alles af in deze lijst. Mooi werk!' : 'Nog geen taken. Voeg hierboven je eerste taak toe.';
+  $('#tasks').innerHTML = h || `<li class="empty"><span class="cv">${A().draw(2, 'happy')}</span>${emptyTxt}</li>`;
   $('#doneSum').textContent = `Afgerond (${done.length})`;
   $('#doneBox').hidden = !done.length;
   $('#doneList').innerHTML = done.slice(0, 200).map(taskHTML).join('');
+  // Rustige melding over taken die uitliepen.
+  const late = S.tasks.filter(t => isLate(t) && inView(t));
+  const nd = $('#nudge');
+  if ((view === 'all' || view === 'today') && late.length) {
+    nd.hidden = false;
+    nd.innerHTML = `<span>${late.length === 1 ? '1 taak liep uit.' : `${late.length} taken liepen uit.`} Geen probleem.</span><button type="button" data-late="today">Zet op vandaag</button><button type="button" data-late="tomorrow">Naar morgen</button>`;
+  } else nd.hidden = true;
 }
 
 /* ---------- acties ---------- */
-function addTask(title, due, prio) {
-  const listId = view === 'all' || view === 'today' ? 'inbox' : view;
-  if (view === 'today' && !due) due = today();
-  const t = { id: uid(), title, listId, prio, due: due || null, notes: '', done: false, doneAt: null, xp: 0, created: Date.now() };
+function addTask(title, due, prio, extra = {}) {
+  const listId = extra.listId || (view === 'all' || view === 'today' ? 'inbox' : view);
+  const t = { id: uid(), title, listId, prio, due: due || null, notes: '', steps: [], est: null, myDay: view === 'today' ? today() : null, done: false, doneAt: null, xp: 0, created: Date.now(), ...extra, listId };
   S.tasks.push(t); saveTask(t); render();
+  return t;
 }
 function toggleDone(id, from) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
@@ -236,9 +322,16 @@ function toggleDone(id, from) {
   const li = from?.closest('.task');
   if (li && t.done) { li.classList.add('leaving'); setTimeout(render, 330); } else render();
 }
+function togglePick(t) {
+  if (isPicked(t)) { t.myDay = null; saveTask(t); render(); return; }
+  const n = S.tasks.filter(x => !x.done && isPicked(x)).length;
+  t.myDay = today(); saveTask(t); render();
+  toast(n >= 3 ? 'Staat op je dag. Je hebt er nu meer dan 3. Dat mag, maar 3 is vaak genoeg.' : 'Staat op je dag');
+}
+function toTomorrow(t) { t.due = addDays(today(), 1); if (isPicked(t)) t.myDay = null; saveTask(t); }
 function moveTask(id, to) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
-  if (to === 'today') { t.due = today(); saveTask(t); render(); toast(`"${t.title}" staat nu op vandaag`); return; }
+  if (to === 'today') { if (!isPicked(t)) togglePick(t); return; }
   if (to === 'all' || (t.listId || 'inbox') === to) return;
   t.listId = to; saveTask(t); render(); toast(`Verplaatst naar ${listName(to)}`);
 }
@@ -247,15 +340,23 @@ function removeTask(id) {
   const [t] = S.tasks.splice(i, 1); delTask(id); render();
   toast(`"${t.title}" verwijderd`, () => { S.tasks.push(t); saveTask(t); render(); });
 }
+function toggleStep(t, sid) {
+  const s = (t.steps || []).find(x => x.id === sid); if (!s) return;
+  s.done = !s.done;
+  addXp(s.done ? STEP_XP : -STEP_XP);
+  if (s.done) playSound();
+  saveTask(t);
+}
 
 /* ---------- feest ---------- */
 let ac = null;
 function playSound() {
-  if (S.stats.sound === false) return;
+  if (S.stats.sound === false || S.stats.calm) return;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); A().sound(ac); } catch (e) { /* geen geluid */ }
 }
 function celebrate(from, xp, bonus) {
   playSound();
+  if (S.stats.calm) { toast(`+${xp} XP`); return; }
   const r = from?.getBoundingClientRect();
   const x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top : innerHeight / 2;
   const c = document.createElement('div'); c.className = 'fly cv'; c.style.left = x + 'px'; c.style.top = (y - 30) + 'px'; c.innerHTML = A().draw(Math.floor(Math.random() * 6), 'party');
@@ -264,10 +365,12 @@ function celebrate(from, xp, bonus) {
   setTimeout(() => { const m = $('#meadow .cv'); if (m) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }, 350);
 }
 function banner(t, s) {
+  if (S.stats.calm) return;
   const b = document.createElement('div'); b.className = 'banner'; b.innerHTML = `${esc(t)}<small>${esc(s)}</small>`;
   document.body.append(b); setTimeout(() => b.remove(), 3300);
 }
 function parade() {
+  if (S.stats.calm) return;
   const w = document.createElement('div'); w.className = 'parade';
   w.innerHTML = Array.from({ length: 7 }, (_, i) => `<div class="cv" style="animation-delay:${i * .28}s;bottom:${8 + (i % 3) * 14}px">${A().draw(i, 'party')}</div>`).join('');
   document.body.append(w); setTimeout(() => w.remove(), 6000);
@@ -277,9 +380,119 @@ function parade() {
 let tt = null, undoFn = null;
 function toast(msg, undo) {
   $('#toastTxt').textContent = msg; undoFn = undo || null; $('#toastBtn').hidden = !undo;
-  $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), undo ? 6000 : 2600);
+  $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), undo ? 6000 : 3000);
 }
 $('#toastBtn').addEventListener('click', () => { undoFn?.(); undoFn = null; $('#toast').classList.remove('on'); });
+
+/* ---------- e-mail plakken ---------- */
+function parseMail(raw) {
+  const lines = raw.replace(/\r/g, '').split('\n');
+  const H = { from: /^(van|from|afzender)\s*:\s*(.+)$/i, subject: /^(onderwerp|subject)\s*:\s*(.+)$/i, date: /^(verzonden|sent|datum|date)\s*:\s*(.+)$/i, skip: /^(aan|to|cc|bcc)\s*:/i };
+  const out = { from: '', subject: '', date: '' };
+  let i = 0, lastHeader = -1;
+  for (; i < Math.min(lines.length, 25); i++) {
+    const l = lines[i].trim();
+    let hit = false;
+    for (const k of ['from', 'subject', 'date']) { const m = l.match(H[k]); if (m && !out[k]) { out[k] = m[2].trim(); hit = true; } }
+    if (hit || H.skip.test(l)) lastHeader = i;
+  }
+  let body = (lastHeader >= 0 ? lines.slice(lastHeader + 1) : lines).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (!out.subject) {
+    const first = body.split('\n').find(x => x.trim()) || '';
+    out.subject = first.trim().slice(0, 120);
+  }
+  out.from = out.from.replace(/\s*<[^>]*>\s*$/, m => ` ${m.trim()}`).trim();
+  return { ...out, body: body.slice(0, 3000) };
+}
+function mailNotes() {
+  const p = parseMail($('#mText').value);
+  const head = [p.from && `Van: ${p.from}`, p.date && `Datum: ${p.date}`].filter(Boolean).join('\n');
+  return $('#mShort').checked ? head : [head, p.body].filter(Boolean).join('\n\n');
+}
+function fillMail() {
+  const p = parseMail($('#mText').value);
+  $('#mTitle').value = p.subject;
+  $('#mNotes').value = mailNotes();
+}
+function openMail() {
+  if (!ready) return;
+  $('#mText').value = ''; $('#mTitle').value = ''; $('#mNotes').value = ''; $('#mDue').value = ''; $('#mPrio').value = '3'; $('#mShort').checked = false;
+  $('#mList').innerHTML = allLists().map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+  $('#mList').value = view === 'all' || view === 'today' ? 'inbox' : view;
+  $('#mailSheet').hidden = false; $('#mText').focus();
+}
+const closeMail = () => { $('#mailSheet').hidden = true; };
+$('#mailBtn').addEventListener('click', openMail);
+$('#mText').addEventListener('input', fillMail);
+$('#mShort').addEventListener('change', () => { $('#mNotes').value = mailNotes(); });
+$('#mPaste').addEventListener('click', async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $('#mText').value = t; fillMail(); } else throw new Error('leeg'); }
+  catch (e) { toast('Plakken lukte niet. Houd je vinger in het vak en kies Plakken.'); $('#mText').focus(); }
+});
+$('#mClose').addEventListener('click', closeMail);
+$('#mailSheet').addEventListener('click', e => { if (e.target.id === 'mailSheet') closeMail(); });
+$('#mailForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('#mTitle').value.trim(); if (!title) { $('#mTitle').focus(); return; }
+  addTask(title, $('#mDue').value, +$('#mPrio').value, { notes: $('#mNotes').value, source: 'email', listId: $('#mList').value });
+  closeMail(); toast('E-mail opgeslagen als taak');
+});
+
+/* ---------- focus ---------- */
+let fQueue = [], fIdx = 0, fTimer = null, fEnd = 0;
+function focusTask() { return S.tasks.find(t => t.id === fQueue[fIdx] && !t.done); }
+function openFocus() {
+  if (!ready) return;
+  const open = visibleOpen();
+  const picked = open.filter(isPicked).sort(cmp), rest = open.filter(t => !isPicked(t)).sort(cmp);
+  fQueue = [...picked, ...rest].map(t => t.id); fIdx = 0;
+  $('#focus').hidden = false; renderFocus();
+}
+function renderFocus() {
+  if ($('#focus').hidden) return;
+  let t = focusTask();
+  while (!t && fIdx < fQueue.length - 1) { fIdx++; t = focusTask(); }
+  if (!t) {
+    $('#fLab').textContent = 'Klaar';
+    $('#fTitle').textContent = 'Geen taken meer in deze lijst. Goed gedaan!';
+    $('#fMeta').textContent = ''; $('#fNotes').textContent = ''; $('#fSteps').innerHTML = '';
+    for (const b of ['#fDone', '#fStart', '#fNext', '#fTomorrow']) $(b).hidden = true;
+    return;
+  }
+  for (const b of ['#fDone', '#fStart', '#fNext', '#fTomorrow']) $(b).hidden = false;
+  $('#fLab').textContent = isPicked(t) ? 'Nu doen · gekozen voor vandaag' : 'Nu doen';
+  $('#fTitle').textContent = t.title;
+  const [dl] = dueLabel(t.due);
+  $('#fMeta').textContent = [`Prioriteit ${t.prio}`, dl, estLabel(t.est), listName(t.listId || 'inbox')].filter(Boolean).join(' · ');
+  $('#fNotes').textContent = t.notes || '';
+  $('#fSteps').innerHTML = (t.steps || []).map(s => `<li class="step${s.done ? ' ok' : ''}"><input type="checkbox" data-step="${esc(s.id)}" ${s.done ? 'checked' : ''} aria-label="${esc(s.text)}"><span>${esc(s.text)}</span></li>`).join('');
+  $('#fNext').hidden = fQueue.length < 2;
+}
+function stopTimer() { clearInterval(fTimer); fTimer = null; $('#fTimer').hidden = true; $('#fStart').textContent = 'Start 10 minuten'; }
+function tick() {
+  const left = Math.max(0, Math.round((fEnd - Date.now()) / 1000));
+  $('#fTime').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  if (left === 0) {
+    clearInterval(fTimer); fTimer = null;
+    $('#fTimeTxt').textContent = '10 minuten gedaan! Is het klaar, of ga je nog even door?';
+    $('#fStart').textContent = 'Nog 10 minuten';
+    playSound();
+  }
+}
+$('#focusBtn').addEventListener('click', openFocus);
+$('#fClose').addEventListener('click', () => { stopTimer(); $('#focus').hidden = true; render(); });
+$('#fNext').addEventListener('click', () => { stopTimer(); fIdx = (fIdx + 1) % fQueue.length; renderFocus(); });
+$('#fDone').addEventListener('click', e => { const t = focusTask(); if (!t) return; stopTimer(); toggleDone(t.id, e.currentTarget); fIdx++; setTimeout(renderFocus, 50); });
+$('#fTomorrow').addEventListener('click', () => { const t = focusTask(); if (!t) return; stopTimer(); toTomorrow(t); toast('Staat op morgen'); fIdx++; renderFocus(); });
+$('#fStart').addEventListener('click', () => {
+  const t = focusTask(); if (!t) return;
+  fEnd = Date.now() + 10 * 60 * 1000;
+  $('#fTimer').hidden = false; $('#fTimeTxt').textContent = 'Gewoon beginnen. Na 10 minuten mag je stoppen.';
+  $('#fStart').textContent = 'Opnieuw 10 minuten';
+  clearInterval(fTimer); fTimer = setInterval(tick, 1000); tick();
+  if (t.startedOn !== today()) { t.startedOn = today(); saveTask(t); addXp(START_XP); toast(`+${START_XP} XP omdat je begint`); }
+});
+$('#fSteps').addEventListener('change', e => { const id = e.target.dataset.step, t = focusTask(); if (id && t) { toggleStep(t, id); renderFocus(); } });
 
 /* ---------- back-up ---------- */
 $('#exportBtn').addEventListener('click', () => {
@@ -305,10 +518,13 @@ function renderPrioPick() {
   $('#newPrio').innerHTML = [1, 2, 3, 4].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === newPrio}" title="Prioriteit ${p} · ${PRIO[p]}">${p}</button>`).join('');
 }
 $('#newPrio').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { newPrio = +b.dataset.p; renderPrioPick(); } });
+$('#newTask').addEventListener('input', showParseHint);
 $('#addForm').addEventListener('submit', e => {
   e.preventDefault(); if (!ready) return;
-  const t = $('#newTask').value.trim(); if (!t) { $('#newTask').focus(); return; }
-  addTask(t, $('#newDue').value, newPrio); $('#newTask').value = ''; $('#newDue').value = ''; $('#newTask').focus();
+  const raw = $('#newTask').value.trim(); if (!raw) { $('#newTask').focus(); return; }
+  const p = quickParse(raw);
+  addTask(p.title || raw, p.due || $('#newDue').value, p.prio || newPrio, { est: p.est });
+  $('#newTask').value = ''; $('#newDue').value = ''; $('#parseHint').textContent = ''; $('#newTask').focus();
 });
 $('#newListForm').addEventListener('submit', e => {
   e.preventDefault(); if (!ready) return;
@@ -338,13 +554,26 @@ $('#delList').addEventListener('click', e => {
 });
 $('#search').addEventListener('input', e => { q = e.target.value; renderTasks(); });
 $('#sortSel').addEventListener('change', e => { sortBy = e.target.value; renderTasks(); });
+$('#nudge').addEventListener('click', e => {
+  const b = e.target.closest('[data-late]'); if (!b) return;
+  const late = S.tasks.filter(t => isLate(t) && inView(t));
+  for (const t of late) { if (b.dataset.late === 'today') t.due = today(); else toTomorrow(t); saveTask(t); }
+  render(); toast(b.dataset.late === 'today' ? 'Staan op vandaag' : 'Staan op morgen');
+});
 $('#goalSel').addEventListener('change', e => { if (!ready) return; S.stats = { ...S.stats, goal: +e.target.value }; saveStats(); lastMeadow = ''; render(); });
 $('#soundBtn').addEventListener('click', () => { if (!ready) return; S.stats = { ...S.stats, sound: S.stats.sound === false }; saveStats(); renderStats(); playSound(); });
+$('#calmBtn').addEventListener('click', () => { if (!ready) return; S.stats = { ...S.stats, calm: !S.stats.calm }; saveStats(); document.documentElement.classList.toggle('calm', S.stats.calm); renderStats(); });
 $('#animalSel').addEventListener('change', e => setAnimal(e.target.value, true));
 $('#loginPick').addEventListener('click', e => { const b = e.target.closest('[data-animal]'); if (b) setAnimal(b.dataset.animal, false); });
-$('#loginBtn').addEventListener('click', async () => {
-  $('#loginErr').hidden = true;
-  try { await store?.signIn(); } catch (err) { console.error(err); $('#loginErr').textContent = 'Inloggen lukte niet. Probeer het opnieuw.'; $('#loginErr').hidden = false; }
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#loginErr').hidden = true; $('#loginBtn').disabled = true;
+  try { await store?.signIn($('#loginEmail').value.trim(), $('#loginPass').value); $('#loginPass').value = ''; }
+  catch (err) {
+    console.error(err);
+    $('#loginErr').textContent = err?.status === 400 ? 'E-mailadres of wachtwoord klopt niet.' : err?.status === 429 ? 'Te veel pogingen. Wacht even en probeer het opnieuw.' : 'Inloggen lukte niet. Controleer je internet.';
+    $('#loginErr').hidden = false;
+  } finally { $('#loginBtn').disabled = false; }
 });
 $('#logoutBtn').addEventListener('click', () => store?.signOut());
 
@@ -353,6 +582,7 @@ function onTaskClick(e) {
   const id = b.closest('.task').dataset.id, t = S.tasks.find(x => x.id === id); if (!t) return;
   if (b.dataset.act === 'done') toggleDone(id, b);
   else if (b.dataset.act === 'prio') { t.prio = t.prio % 4 + 1; saveTask(t); renderTasks(); }
+  else if (b.dataset.act === 'star') togglePick(t);
   else openEdit(id);
 }
 $('#tasks').addEventListener('click', onTaskClick);
@@ -367,23 +597,51 @@ $('#lists').addEventListener('dragleave', e => { const b = e.target.closest('[da
 $('#lists').addEventListener('drop', e => { const b = e.target.closest('[data-list]'); if (!b) return; e.preventDefault(); b.classList.remove('over'); const id = dragId || e.dataTransfer.getData('text/plain'); if (id) moveTask(id, b.dataset.list); });
 
 /* bewerken */
+const editTask = () => S.tasks.find(x => x.id === editId);
+function renderSteps() {
+  const t = editTask(); if (!t) return;
+  $('#eSteps').innerHTML = (t.steps || []).map(s => `<li class="step${s.done ? ' ok' : ''}"><input type="checkbox" data-step="${esc(s.id)}" ${s.done ? 'checked' : ''} aria-label="${esc(s.text)}"><span>${esc(s.text)}</span><button type="button" class="x" data-del="${esc(s.id)}" aria-label="Stapje verwijderen">×</button></li>`).join('');
+}
 function openEdit(id) {
   const t = S.tasks.find(x => x.id === id); if (!t) return; editId = id;
   $('#eTitle').value = t.title; $('#eNotes').value = t.notes || ''; $('#eDue').value = t.due || ''; $('#ePrio').value = String(t.prio);
+  $('#eEst').value = t.est ? String(t.est) : '';
   $('#eList').innerHTML = allLists().map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
   $('#eList').value = t.listId || 'inbox';
+  $('#eToday').textContent = isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten';
+  renderSteps();
   $('#sheet').hidden = false; $('#eTitle').focus();
 }
-const closeEdit = () => { $('#sheet').hidden = true; editId = null; };
+const closeEdit = () => { $('#sheet').hidden = true; editId = null; render(); };
+function addStep() {
+  const t = editTask(), v = $('#eStepNew').value.trim(); if (!t || !v) return;
+  t.steps = [...(t.steps || []), { id: uid(), text: v, done: false }];
+  saveTask(t); $('#eStepNew').value = ''; renderSteps(); $('#eStepNew').focus();
+}
+$('#eStepAdd').addEventListener('click', addStep);
+$('#eStepNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } });
+$('#eSteps').addEventListener('change', e => { const id = e.target.dataset.step, t = editTask(); if (id && t) { toggleStep(t, id); renderSteps(); } });
+$('#eSteps').addEventListener('click', e => {
+  const id = e.target.closest('[data-del]')?.dataset.del, t = editTask(); if (!id || !t) return;
+  const s = t.steps.find(x => x.id === id); if (s?.done) addXp(-STEP_XP);
+  t.steps = t.steps.filter(x => x.id !== id); saveTask(t); renderSteps();
+});
+$('#eToday').addEventListener('click', () => { const t = editTask(); if (!t) return; togglePick(t); $('#eToday').textContent = isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten'; });
+$('#eTomorrow').addEventListener('click', () => { const t = editTask(); if (!t) return; toTomorrow(t); $('#eDue').value = t.due; toast('Staat op morgen'); });
 $('#editForm').addEventListener('submit', e => {
-  e.preventDefault(); const t = S.tasks.find(x => x.id === editId); if (!t) return closeEdit();
-  Object.assign(t, { title: $('#eTitle').value.trim() || t.title, notes: $('#eNotes').value, due: $('#eDue').value || null, prio: +$('#ePrio').value, listId: $('#eList').value });
-  saveTask(t); closeEdit(); render();
+  e.preventDefault(); const t = editTask(); if (!t) return closeEdit();
+  Object.assign(t, { title: $('#eTitle').value.trim() || t.title, notes: $('#eNotes').value, due: $('#eDue').value || null, prio: +$('#ePrio').value, est: +$('#eEst').value || null, listId: $('#eList').value });
+  saveTask(t); closeEdit();
 });
 $('#eClose').addEventListener('click', closeEdit);
-$('#eDel').addEventListener('click', () => { const id = editId; closeEdit(); removeTask(id); });
+$('#eDel').addEventListener('click', () => { const id = editId; $('#sheet').hidden = true; editId = null; removeTask(id); });
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeEdit(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeEdit(); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#sheet').hidden) closeEdit();
+  else if (!$('#mailSheet').hidden) closeMail();
+  else if (!$('#focus').hidden) $('#fClose').click();
+});
 
-setInterval(() => { if (ready) render(); }, 60000);
+setInterval(() => { if (ready && $('#sheet').hidden && $('#mailSheet').hidden) render(); }, 60000);
 boot();

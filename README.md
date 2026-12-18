@@ -1,94 +1,122 @@
 # Dieren To Do
 
-Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sorteren zichzelf. Je sleept taken van de ene lijst naar de andere. Rond je taken af, dan krijg je XP, niveaus en badges, en komen er blije dieren bij. Je kiest zelf je dier: cavia of olifant.
+Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sorteren zichzelf en je sleept ze van de ene lijst naar de andere. Rond je taken af, dan krijg je XP, niveaus en badges, en komen er blije dieren bij. Je kiest zelf je dier: cavia of olifant.
 
-Elke gebruiker logt in met een eigen Google-account en ziet alleen de eigen taken. De taken staan online, dus je ziet ze op je laptop en je telefoon.
+Daarnaast zijn er rustige hulpmiddelen om je taken bij te houden: snel invoeren in één regel, "Mijn dag", een focusmodus met timer, stapjes en e-mails uit Outlook opslaan als taak.
+
+## Waar staan je gegevens?
+
+- Op je **eigen server** bij een Europese aanbieder. In deze handleiding is dat Hetzner, een Duits bedrijf met servers in Duitsland en Finland.
+- De app laadt niets van Google of andere Amerikaanse diensten. De lettertypen en alle code staan op je eigen server.
+- Iedereen logt in met een eigen e-mailadres en wachtwoord, en ziet alleen de eigen taken.
+- Alleen de beheerder (jij) kan accounts aanmaken. Vreemden kunnen zich niet registreren.
+- Na een paar foute inlogpogingen moet je even wachten. Dat maakt wachtwoorden raden lastig.
+- De verbinding is versleuteld (https).
+- Elke nacht maakt de server een back-up. De laatste 14 blijven bewaard.
+
+Wat je moet weten:
+- De schijf van de server is niet extra versleuteld. Hetzner zou in theorie bij de gegevens kunnen, net als bij elke hostingpartij.
+- Sla je e-mails van je werk op? Controleer dan of je werkgever toestaat dat je werkmail in een eigen app bewaart. In de app kun je ook kiezen om alleen het onderwerp en de afzender te bewaren.
 
 ## Zo zet je de app online
 
-Je hebt twee gratis dingen nodig:
-- **GitHub Pages** zet de app online.
-- **Firebase** bewaart de taken en regelt het inloggen.
+Dit kost ongeveer 20 minuten. Een server kost ongeveer 4 tot 6 euro per maand. Controleer de actuele prijs bij Hetzner.
 
-Zolang Firebase nog niet gekoppeld is, werkt de app ook. De taken staan dan alleen in de browser van dat apparaat.
+### Stap 1. Server huren
 
-### Stap 1. GitHub Pages aanzetten
+1. Ga naar <https://www.hetzner.com/cloud> en maak een account aan.
+2. Maak een nieuw project en klik op **Server toevoegen**.
+3. Kies deze instellingen:
+   - **Locatie:** Neurenberg, Falkenstein (Duitsland) of Helsinki (Finland).
+   - **Image:** Ubuntu 24.04.
+   - **Type:** de kleinste gedeelde server is genoeg.
+   - **Netwerk:** openbaar IPv4 aan.
+   - **SSH-sleutel:** mag je overslaan. Hetzner mailt je dan een wachtwoord voor de server. Dat heb je normaal niet nodig.
+   - **Back-ups:** zet dit aan. Dat kost iets extra, maar dan heb je ook een kopie buiten de server.
+4. Open in deze repository het bestand [`server/setup.sh`](server/setup.sh) en kopieer de hele inhoud.
+5. Plak het bij **Cloud config**. Vul bovenaan bij `ADMIN_EMAIL` en `ADMIN_PASSWORD` je e-mailadres en een lang wachtwoord in. Dit wordt je **beheerderswachtwoord**.
+6. Klik op **Maken en kopen**. Wacht ongeveer 5 minuten.
 
-1. Ga in deze repository naar **Settings** en dan **Pages**.
-2. Kies bij **Source**: *Deploy from a branch*.
-3. Kies bij **Branch**: `main` en map `/ (root)`. Klik op **Save**.
-4. Na een minuut staat bovenaan het adres van je app, bijvoorbeeld `https://jouwnaam.github.io/dieren-todo/`.
+### Stap 2. App openen
 
-GitHub Pages is alleen gratis voor een **openbare** repository. Dat is geen probleem: er staan geen wachtwoorden of taken in de code.
+Je adres is het IP-adres van je server, met streepjes in plaats van punten, plus `.sslip.io`. Het IP-adres zie je bij Hetzner.
 
-### Stap 2. Firebase-project maken
+Voorbeeld: IP-adres `49.12.34.56` wordt <https://49-12-34-56.sslip.io>.
 
-1. Ga naar <https://console.firebase.google.com> en log in met je Google-account.
-2. Klik op **Project maken**. Geef het een naam, bijvoorbeeld `dieren-todo`.
-3. Google Analytics heb je niet nodig. Zet het uit.
+De eerste keer kan het een minuut duren, omdat de server dan een beveiligingscertificaat ophaalt.
 
-Het gratis Spark-abonnement is genoeg. Je hoeft geen betaalgegevens in te vullen, dus je krijgt nooit een rekening.
+### Stap 3. Accounts maken voor jou en je partner
 
-### Stap 3. Inloggen met Google aanzetten
+1. Ga naar je adres met `/_/` erachter, bijvoorbeeld `https://49-12-34-56.sslip.io/_/`.
+2. Log in met je beheerderswachtwoord.
+3. Klik links op **users** en dan op **New record**.
+4. Vul een e-mailadres, een wachtwoord (twee keer) en een naam in. Klik op **Create**.
+5. Doe dit voor jezelf en voor je partner. Kies voor jezelf een ander wachtwoord dan je beheerderswachtwoord.
 
-1. Klik links op **Build** en dan **Authentication**. Klik op **Aan de slag**.
-2. Kies bij **Sign-in method** de optie **Google**. Zet hem aan, kies je e-mailadres als ondersteuningsadres en klik op **Opslaan**.
-3. Ga naar het tabblad **Settings** en dan **Authorized domains**. Klik op **Add domain** en vul in: `jouwnaam.github.io` (zonder `https://` en zonder `/dieren-todo`).
+Wachtwoord vergeten? Open in het beheer de gebruiker, vul een nieuw wachtwoord in en sla op.
 
-### Stap 4. Database maken
+### Stap 4. Op je iPhone zetten
 
-1. Klik links op **Build** en dan **Firestore Database**. Klik op **Database maken**.
-2. Kies een locatie in Europa, bijvoorbeeld `eur3 (europe-west)`.
-3. Kies **Starten in productiemodus**.
-4. Ga naar het tabblad **Regels**. Vervang alle tekst door de inhoud van het bestand `firestore.rules` uit deze repository. Klik op **Publiceren**.
+1. Open je adres in **Safari**.
+2. Tik op de deelknop (vierkantje met pijl) en kies **Zet op beginscherm**.
+3. De app staat nu als icoon op je beginscherm en opent zonder adresbalk.
 
-Deze regels zorgen ervoor dat iedereen alleen de eigen taken kan zien en wijzigen.
+## Functies
 
-### Stap 5. App koppelen
+### Taken en lijsten
+- Maak eigen lijsten. Klik op de naam van een lijst om hem te wijzigen.
+- Sleep een taak naar een andere lijst. Op je telefoon tik je op de taak en kies je een andere lijst.
+- Taken sorteren zichzelf op prioriteit en daarna op deadline.
+- Tik op het cijfer rechts om de prioriteit snel te veranderen.
+- Tik op een taak voor een notitie, stapjes, deadline, prioriteit en tijdsduur.
 
-1. Klik linksboven op het tandwiel en dan **Projectinstellingen**.
-2. Klik onderaan bij **Je apps** op het icoon `</>` (web). Geef de app een naam. Firebase Hosting heb je niet nodig.
-3. Je ziet nu een stukje code met `const firebaseConfig = { ... }`. Kopieer alles tussen de `{` en `}`.
-4. Open in GitHub het bestand `config.js` en klik op het potlood om het te bewerken.
-5. Vervang `export const firebaseConfig = null;` door:
-   ```js
-   export const firebaseConfig = {
-     apiKey: "...",
-     authDomain: "...",
-     projectId: "...",
-     storageBucket: "...",
-     messagingSenderId: "...",
-     appId: "..."
-   };
-   ```
-   met jouw gegevens op de plek van de puntjes.
-6. Klik op **Commit changes**. Na een minuut is de app bijgewerkt.
+### Snel invoeren
+Typ alles in één regel. De app haalt de deadline, prioriteit en tijd eruit:
 
-Deze gegevens zijn niet geheim. De beveiliging zit in de regels van stap 4.
+| Je typt | Betekent |
+|---|---|
+| `vandaag`, `morgen`, `overmorgen` | deadline |
+| `vrijdag`, `ma`, `volgende week` | deadline |
+| `24-12` | deadline op 24 december |
+| `!1` tot `!4` | prioriteit |
+| `15m`, `1u` | hoe lang het duurt |
 
-## Dier kiezen
+Voorbeeld: `mail Jan over rooster morgen !1 15m`
 
-- Onderaan de app kies je je dier. Die keuze wordt per account bewaard.
-- Je kunt ook een link delen met een dier erin:
-  - `https://jouwnaam.github.io/dieren-todo/?dier=cavia`
-  - `https://jouwnaam.github.io/dieren-todo/?dier=olifant`
+### Rustige hulp om bij te blijven
+- **Mijn dag:** tik op het sterretje bij een taak. Kies er liefst niet meer dan 3.
+- **Focus:** je ziet één taak tegelijk. Met **Start 10 minuten** begin je gewoon even. Alleen al beginnen geeft XP.
+- **Stapjes:** knip een grote taak op in kleine stappen. Elk afgerond stapje geeft XP.
+- **Snelle klusjes:** kies bij sorteren "Alleen snelle klusjes" voor taken van 15 minuten of minder.
+- **Uitgelopen taken** worden niet rood. Je krijgt een rustige melding met één knop om ze naar vandaag of morgen te zetten.
+- **Rustdag:** één dag per week overslaan mag. Je reeks loopt dan gewoon door.
+- **Rustige weergave:** onderaan zet je bewegingen en geluid uit.
 
-Een nieuw dier toevoegen doe je in `animals.js`.
+### E-mail als taak opslaan (Outlook)
+Tik op **E-mail plakken** en plak de e-mail. De app haalt het onderwerp en de afzender eruit.
 
-## Alleen bepaalde mensen toelaten
+- **Outlook op de computer:** open de e-mail en klik op **Doorsturen**. Selecteer alles (Ctrl+A) en kopieer (Ctrl+C). Plak in de app en sluit het doorstuurbericht zonder te versturen. Zo krijg je ook het onderwerp en de afzender mee.
+- **Outlook op de iPhone:** open de e-mail, houd je vinger op de tekst, kies **Selecteer alles** en dan **Kopieer**. Tik in de app op **Plakken**.
 
-Met de regels hierboven kan iedereen met een Google-account een eigen takenlijst maken. Ze zien nooit de taken van anderen. Wil je alleen bepaalde mensen toelaten, vervang dan in Firestore de regel `allow read, write: ...` door:
+Vink **Alleen onderwerp en afzender bewaren** aan als je de tekst van de e-mail niet wilt opslaan.
 
-```
-allow read, write: if request.auth != null && request.auth.uid == uid
-  && request.auth.token.email in ['jij@gmail.com', 'partner@gmail.com'];
-```
+### Dier kiezen
+Onderaan de app kies je je dier. Die keuze wordt per account bewaard. Een nieuw dier toevoegen doe je in `animals.js`.
 
-Voor studenten voeg je later hun e-mailadressen toe, of je haalt de regel met e-mailadressen weer weg.
+### Back-up
+Onderaan staat **Back-up downloaden**. Daarmee krijg je een bestand met al je taken. Met **Back-up terugzetten** zet je ze terug.
 
-## Back-up
+## Updates
 
-Onderaan de app staat **Back-up downloaden**. Daarmee krijg je een bestand met al je taken. Met **Back-up terugzetten** zet je ze terug, ook op een ander account.
+De server haalt elke nacht de nieuwste versie van deze repository (branch `main`) op. Alles wat in `main` staat, komt dus op je server. Geef daarom alleen mensen die je vertrouwt schrijfrechten op deze repository.
+
+## Eigen domeinnaam (optioneel)
+
+Wil je een adres als `taken.jouwnaam.nl`? Koop een domeinnaam bij een Nederlandse registrar en maak een A-record naar het IP-adres van je server. Vul de naam in bij `DOMAIN` in `server/setup.sh` voordat je de server maakt.
+
+## Zonder server proberen
+
+Zolang `config.js` op `null` staat, bewaart de app je taken alleen in de browser. Zo kun je de app ook via GitHub Pages bekijken.
 
 ## Bestanden
 
@@ -96,8 +124,11 @@ Onderaan de app staat **Back-up downloaden**. Daarmee krijg je een bestand met a
 |---|---|
 | `index.html` | De pagina |
 | `style.css` | Kleuren en opmaak |
-| `app.js` | Hoe de app werkt: taken, lijsten, sorteren, XP |
+| `app.js` | Hoe de app werkt: taken, lijsten, sorteren, XP, focus, e-mail plakken |
 | `animals.js` | De dieren: tekeningen, kleuren, niveaunamen, geluiden |
-| `store.js` | Opslaan in Firebase of in de browser |
-| `config.js` | Je Firebase-gegevens |
-| `firestore.rules` | Beveiligingsregels voor de database |
+| `store.js` | Opslaan op je server of in de browser |
+| `config.js` | Waar de taken bewaard worden |
+| `pb_migrations/` | Opzet van de database en de beveiligingsregels |
+| `server/setup.sh` | Installatie van de server |
+| `server/update.sh` | Elke nacht de app bijwerken |
+| `vendor/`, `fonts/` | PocketBase-code en lettertypen, zodat niets van buiten geladen wordt |

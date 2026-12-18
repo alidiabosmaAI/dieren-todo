@@ -1,23 +1,23 @@
-// Opslag: Firebase (inloggen met Google, taken op al je apparaten)
-// of, zonder Firebase-gegevens in config.js, alleen in deze browser.
+// Opslag: op je eigen PocketBase-server (inloggen met e-mail en wachtwoord,
+// taken op al je apparaten) of, zonder server in config.js, alleen in deze browser.
 
-import { firebaseConfig } from './config.js';
+import { server } from './config.js';
 
-const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const copy = o => JSON.parse(JSON.stringify(o ?? null));
 
-// h: { onAuth(user|null), onTasks(arr), onLists(arr), onMeta(obj|null), onError(msg) }
+// h: { onAuth(user|null), onTasks(arr), onLists(arr), onMeta(obj|null), onError(msg), onSync(state) }
 export async function createStore(h) {
-  if (!firebaseConfig || !firebaseConfig.apiKey) return localStore(h);
+  if (server === null || server === undefined) return localStore(h);
   try {
-    return await firebaseStore(h);
+    return await serverStore(h);
   } catch (e) {
     console.error(e);
-    h.onError('De verbinding met de database lukt niet. Controleer je internet en herlaad de pagina.');
+    h.onError('De verbinding met de server lukt niet. Controleer je internet en herlaad de pagina.');
     return { mode: 'error', signIn() {}, signOut() {}, put() {} };
   }
 }
 
+/* ---------- alleen deze browser ---------- */
 function localStore(h) {
   const K = 'dierenTodo.v1';
   const d = { tasks: [], lists: [], stats: null };
@@ -47,54 +47,109 @@ function localStore(h) {
   };
 }
 
-async function firebaseStore(h) {
-  const [{ initializeApp }, A, F] = await Promise.all([
-    import(SDK + 'firebase-app.js'),
-    import(SDK + 'firebase-auth.js'),
-    import(SDK + 'firebase-firestore.js'),
-  ]);
-  const app = initializeApp(firebaseConfig);
-  const auth = A.getAuth(app);
-  let fs;
-  try {
-    // Werkt ook offline: wijzigingen worden later verstuurd.
-    fs = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
-  } catch (e) {
-    fs = F.getFirestore(app);
-  }
-  let uid = null, unsubs = [];
-  const fail = e => { console.error(e); h.onError('Je taken konden niet geladen worden. Herlaad de pagina.'); };
+/* ---------- eigen server (PocketBase) ---------- */
+async function serverStore(h) {
+  const { default: PocketBase } = await import('./vendor/pocketbase.es.mjs');
+  const pb = new PocketBase(server || location.origin);
+  pb.autoCancellation(false);
+  const col = () => pb.collection('items');
 
-  A.onAuthStateChanged(auth, u => {
-    unsubs.forEach(f => f()); unsubs = [];
-    uid = u?.uid || null;
-    h.onAuth(u ? { name: u.displayName || u.email || '', email: u.email || '' } : null);
-    if (!u) return;
-    const col = name => F.collection(fs, 'users', uid, name);
-    unsubs.push(F.onSnapshot(col('tasks'), s => h.onTasks(s.docs.map(d => ({ ...d.data(), id: d.id }))), fail));
-    unsubs.push(F.onSnapshot(col('lists'), s => h.onLists(s.docs.map(d => ({ ...d.data(), id: d.id }))), fail));
-    unsubs.push(F.onSnapshot(F.doc(fs, 'users', uid, 'meta', 'stats'), s => h.onMeta(s.exists() ? s.data() : null), fail));
-  });
+  let cache = new Map(), unsub = null, emitTimer = null;
+  const chains = new Map();   // één schrijfactie tegelijk per item
+  const pending = new Map();  // nog niet bevestigd door de server
+
+  const emit = () => {
+    clearTimeout(emitTimer);
+    emitTimer = setTimeout(() => {
+      const t = [], l = []; let m = null;
+      for (const r of cache.values()) {
+        if (r.kind === 'tasks') t.push({ ...r.data, id: r.key });
+        else if (r.kind === 'lists') l.push({ ...r.data, id: r.key });
+        else if (r.kind === 'meta') m = r.data;
+      }
+      h.onTasks(t); h.onLists(l); h.onMeta(m);
+    }, 30);
+  };
+
+  // Vast record-id per gebruiker + soort + sleutel, zodat opslaan altijd hetzelfde record raakt.
+  async function recId(kind, key) {
+    const b = new TextEncoder().encode(pb.authStore.record.id + '|' + kind + '|' + key);
+    const d = await crypto.subtle.digest('SHA-256', b);
+    return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 15);
+  }
+
+  async function write(id, op) {
+    if (op.data === null) {
+      try { await col().delete(id); } catch (e) { if (e.status !== 404) throw e; }
+      return;
+    }
+    try { await col().update(id, { data: op.data }); }
+    catch (e) {
+      if (e.status !== 404) throw e;
+      await col().create({ id, user: pb.authStore.record.id, kind: op.kind, key: op.key, data: op.data });
+    }
+  }
+  function queue(id, op) {
+    const prev = chains.get(id) || Promise.resolve();
+    const next = prev.then(() => write(id, op)).then(() => {
+      if (pending.get(id) === op) pending.delete(id);
+      h.onSync?.(pending.size ? 'wacht' : 'ok');
+    }).catch(e => {
+      console.error(e);
+      if (!e.status) { h.onSync?.('wacht'); return; }   // geen verbinding: later opnieuw
+      if (pending.get(id) === op) pending.delete(id);
+      h.onError('Opslaan lukte niet. Probeer het opnieuw.');
+    });
+    chains.set(id, next);
+  }
+  function retry() { for (const [id, op] of [...pending]) queue(id, op); }
+  addEventListener('online', retry);
+  setInterval(() => { if (pending.size) retry(); }, 15000);
+
+  async function start() {
+    const u = pb.authStore.record;
+    h.onAuth({ name: u.name || u.email, email: u.email });
+    try {
+      const all = await col().getFullList({ batch: 500 });
+      cache = new Map(all.map(r => [r.id, r]));
+      for (const [id, op] of pending) { if (op.data === null) cache.delete(id); else cache.set(id, { id, ...op }); }
+      emit();
+      unsub = await col().subscribe('*', e => {
+        if (pending.has(e.record.id)) return; // eigen wijziging nog onderweg
+        if (e.action === 'delete') cache.delete(e.record.id); else cache.set(e.record.id, e.record);
+        emit();
+      });
+    } catch (e) {
+      console.error(e);
+      if (e.status === 401 || e.status === 403) { pb.authStore.clear(); h.onAuth(null); }
+      else h.onError('Je taken konden niet geladen worden. Herlaad de pagina.');
+    }
+  }
+  async function stop() {
+    try { await unsub?.(); } catch (e) { /* al weg */ }
+    unsub = null; cache = new Map(); pending.clear();
+  }
+
+  if (pb.authStore.isValid) {
+    try { await pb.collection('users').authRefresh(); }
+    catch (e) { if (e.status) pb.authStore.clear(); }
+  }
+  setTimeout(() => (pb.authStore.isValid ? start() : h.onAuth(null)));
 
   return {
-    mode: 'firebase',
-    async signIn() {
-      const p = new A.GoogleAuthProvider();
-      p.setCustomParameters({ prompt: 'select_account' });
-      try {
-        await A.signInWithPopup(auth, p);
-      } catch (e) {
-        const c = e.code || '';
-        if (/popup-blocked|operation-not-supported/.test(c)) await A.signInWithRedirect(auth, p);
-        else if (!/popup-closed|cancelled-popup/.test(c)) throw e;
-      }
+    mode: 'server',
+    async signIn(email, password) {
+      await pb.collection('users').authWithPassword(email, password);
+      await start();
     },
-    signOut: () => A.signOut(auth),
-    put(kind, id, data) {
-      if (!uid) return;
-      const ref = F.doc(fs, 'users', uid, kind, id);
-      (data === null ? F.deleteDoc(ref) : F.setDoc(ref, copy(data)))
-        .catch(e => { console.error(e); h.onError('Opslaan lukte niet. Probeer het opnieuw.'); });
+    async signOut() { await stop(); pb.authStore.clear(); h.onAuth(null); },
+    async put(kind, key, data) {
+      if (!pb.authStore.record) return;
+      const id = await recId(kind, key);
+      const op = { kind, key, data: data === null ? null : copy(data) };
+      if (op.data === null) cache.delete(id); else cache.set(id, { id, kind, key, data: op.data });
+      pending.set(id, op);
+      queue(id, op);
     },
   };
 }

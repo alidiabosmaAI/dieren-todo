@@ -1,16 +1,8 @@
-// Plak hier de gegevens van je Firebase-web-app (zie README, stap 5).
-// Deze gegevens zijn niet geheim: ze mogen gewoon in de code staan.
-// Zolang hier null staat, bewaart de app je taken alleen in deze browser.
+// Waar worden je taken bewaard?
+//
+//   null           Alleen in deze browser, op dit apparaat (geen server).
+//   ''             Op de server waar de app vandaan komt. Het installatiescript
+//                  (server/setup.sh) zet dit automatisch goed op je server.
+//   'https://...'  Op een andere PocketBase-server.
 
-export const firebaseConfig = null;
-
-/* Voorbeeld van hoe het eruitziet als het ingevuld is:
-export const firebaseConfig = {
-  apiKey: "AIza...",
-  authDomain: "mijn-takenapp.firebaseapp.com",
-  projectId: "mijn-takenapp",
-  storageBucket: "mijn-takenapp.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abc123"
-};
-*/
+export const server = null;
