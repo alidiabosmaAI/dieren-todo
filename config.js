@@ -1,8 +1,16 @@
 // Waar worden je taken bewaard?
-//
-//   null           Alleen in deze browser, op dit apparaat (geen server).
-//   ''             Op de server waar de app vandaan komt. Het installatiescript
-//                  (server/setup.sh) zet dit automatisch goed op je server.
-//   'https://...'  Op een andere PocketBase-server.
 
+// Gratis: versleuteld in een privé GitHub-repository (zie README).
+// Vul hier de naam van die repository in. Iedereen die de app gebruikt,
+// krijgt een eigen bestand in deze repository.
+export const dataRepo = 'alidiabosmaAI/dieren-todo-data';
+
+// Alleen nodig als je een eigen PocketBase-server gebruikt (zie README).
+//   null           Geen eigen server: gebruik GitHub of alleen deze browser.
+//   ''             De server waar de app vandaan komt. Het installatiescript
+//                  (server/setup.sh) zet dit automatisch goed.
+//   'https://...'  Een andere PocketBase-server.
 export const server = null;
+
+// Adres van GitHub. Alleen wijzigen om te testen.
+export const githubApi = 'https://api.github.com';

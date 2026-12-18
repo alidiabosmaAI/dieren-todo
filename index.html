@@ -22,11 +22,22 @@
   <h1 id="loginTitle">Dieren To Do</h1>
   <p>Log in om je taken op al je apparaten te zien.</p>
   <div class="pick" id="loginPick" role="group" aria-label="Kies je dier"></div>
-  <label class="fld">E-mailadres<input type="email" id="loginEmail" autocomplete="username" required></label>
-  <label class="fld">Wachtwoord<input type="password" id="loginPass" autocomplete="current-password" required></label>
+  <div class="fields" id="pbFields" hidden>
+   <label class="fld">E-mailadres<input type="email" id="loginEmail" autocomplete="username"></label>
+   <label class="fld">Wachtwoord<input type="password" id="loginPass" autocomplete="current-password"></label>
+   <p class="small">Nog geen account of wachtwoord vergeten? De beheerder van de app maakt dat voor je in orde.</p>
+  </div>
+  <div class="fields" id="ghFields" hidden>
+   <label class="fld">Je naam<input type="text" id="ghName" autocomplete="username" autocapitalize="none" placeholder="bijvoorbeeld ali" maxlength="40"></label>
+   <label class="fld">Geheime zin<input type="password" id="ghPass" autocomplete="current-password" placeholder="minstens 8 tekens"></label>
+   <label class="fld" id="ghPass2Wrap" hidden>Typ je geheime zin nog een keer<input type="password" id="ghPass2" autocomplete="new-password"></label>
+   <label class="fld">GitHub-sleutel<input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_…"></label>
+   <details class="more"><summary>Andere repository</summary><label class="fld">Repository<input type="text" id="ghRepo" autocapitalize="none" autocomplete="off"></label></details>
+   <p class="small">Je taken worden op je telefoon versleuteld met je geheime zin. Vergeet die niet: zonder kun je je taken niet meer openen.</p>
+  </div>
   <button class="btn" id="loginBtn">Inloggen</button>
   <p class="err" id="loginErr" hidden></p>
-  <p class="small">Nog geen account of wachtwoord vergeten? De beheerder van de app maakt dat voor je in orde.</p>
+  <button class="linkbtn" type="button" id="localBtn" hidden>Eerst proberen zonder koppeling (alleen dit apparaat)</button>
  </form>
 </section>
 
@@ -88,6 +99,7 @@
  <label class="btn ghost" for="importFile">Back-up terugzetten</label><input type="file" id="importFile" accept="application/json,.json">
  <span id="who"></span>
  <button class="btn ghost" id="logoutBtn" type="button" hidden>Uitloggen</button>
+ <button class="btn ghost" id="linkBtn" type="button" hidden>Koppelen met GitHub</button>
 </div>
 
 <!-- taak bewerken -->

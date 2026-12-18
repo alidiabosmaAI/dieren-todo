@@ -1,5 +1,5 @@
 import { ANIMALS } from './animals.js';
-import { createStore } from './store.js';
+import { createStore, chooseLocal } from './store.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -61,6 +61,22 @@ function checkReady() {
   if (!ready && got.t && got.l && got.s) ready = true;
   render();
 }
+function syncText(state) {
+  const m = store?.mode;
+  $('#saveInfo').textContent = m === 'local' ? 'Je taken worden nu alleen in deze browser bewaard.'
+    : state === 'wacht' ? 'Nog niet alles is opgeslagen. Dat gebeurt vanzelf zodra er verbinding is.'
+    : m === 'github' ? 'Je taken worden versleuteld bewaard in je GitHub-repository en zijn op al je apparaten te zien.'
+    : 'Je taken worden bewaard op je eigen server en zijn op al je apparaten te zien.';
+}
+function showLogin() {
+  const gh = store?.mode === 'github';
+  $('#ghFields').hidden = !gh; $('#pbFields').hidden = gh;
+  $('#localBtn').hidden = !gh;
+  $('#ghPass2Wrap').hidden = true; $('#ghPass2').value = '';
+  if (gh && !$('#ghRepo').value) $('#ghRepo').value = store.defaults?.repo || '';
+  $('#login').hidden = false;
+  setTimeout(() => (gh ? $('#ghName') : $('#loginEmail')).focus());
+}
 async function boot() {
   applyAnimal();
   renderPrioPick(); renderStats(); renderTasks();
@@ -69,13 +85,11 @@ async function boot() {
     onAuth(user) {
       ready = false; got = { t: 0, l: 0, s: 0 };
       S = { lists: [], tasks: [], stats: { ...DEF_STATS } };
-      if (!user) { $('#login').hidden = false; setTimeout(() => $('#loginEmail').focus()); return; }
+      if (!user) { setTimeout(showLogin); return; }
       $('#login').hidden = true;
       $('#who').textContent = user.local ? '' : `Ingelogd als ${user.name}`;
       $('#logoutBtn').hidden = !!user.local;
-      $('#saveInfo').textContent = user.local
-        ? 'Je taken worden nu alleen in deze browser bewaard.'
-        : 'Je taken worden bewaard op je eigen server en zijn op al je apparaten te zien.';
+      setTimeout(() => { $('#linkBtn').hidden = !(user.local && store?.mode === 'local'); syncText('ok'); });
       renderTasks();
     },
     onTasks(arr) { S.tasks = arr; got.t = 1; checkReady(); },
@@ -91,11 +105,7 @@ async function boot() {
       }
       checkReady();
     },
-    onSync(state) {
-      $('#saveInfo').textContent = state === 'wacht'
-        ? 'Geen verbinding. Je wijzigingen worden opgeslagen zodra je weer online bent. Sluit de app nog niet.'
-        : 'Je taken worden bewaard op je eigen server en zijn op al je apparaten te zien.';
-    },
+    onSync: syncText,
     onError(msg) {
       if (!$('#login').hidden) { $('#loginErr').textContent = msg; $('#loginErr').hidden = false; }
       toast(msg);
@@ -568,14 +578,23 @@ $('#loginPick').addEventListener('click', e => { const b = e.target.closest('[da
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   $('#loginErr').hidden = true; $('#loginBtn').disabled = true;
-  try { await store?.signIn($('#loginEmail').value.trim(), $('#loginPass').value); $('#loginPass').value = ''; }
-  catch (err) {
+  try {
+    if (store?.mode === 'github') {
+      await store.signIn({ name: $('#ghName').value, pass: $('#ghPass').value, pass2: $('#ghPass2Wrap').hidden ? '' : $('#ghPass2').value, token: $('#ghToken').value, repo: $('#ghRepo').value });
+      for (const id of ['#ghPass', '#ghPass2', '#ghToken']) $(id).value = '';
+    } else {
+      await store?.signIn($('#loginEmail').value.trim(), $('#loginPass').value); $('#loginPass').value = '';
+    }
+  } catch (err) {
     console.error(err);
-    $('#loginErr').textContent = err?.status === 400 ? 'E-mailadres of wachtwoord klopt niet.' : err?.status === 429 ? 'Te veel pogingen. Wacht even en probeer het opnieuw.' : 'Inloggen lukte niet. Controleer je internet.';
+    if (err?.code === 'NEW') { $('#ghPass2Wrap').hidden = false; $('#ghPass2').focus(); }
+    $('#loginErr').textContent = err?.userMsg || (err?.status === 400 ? 'E-mailadres of wachtwoord klopt niet.' : err?.status === 429 ? 'Te veel pogingen. Wacht even en probeer het opnieuw.' : 'Inloggen lukte niet. Controleer je internet.');
     $('#loginErr').hidden = false;
   } finally { $('#loginBtn').disabled = false; }
 });
 $('#logoutBtn').addEventListener('click', () => store?.signOut());
+$('#localBtn').addEventListener('click', () => chooseLocal(true));
+$('#linkBtn').addEventListener('click', () => chooseLocal(false));
 
 function onTaskClick(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;

@@ -65,7 +65,7 @@ aside h3{font-size:22px;margin-bottom:8px}
 .sep{height:1px;background:var(--line);margin:8px 4px}
 .newlist{display:flex;gap:6px;margin-top:10px}
 .newlist input{flex:1}
-input[type=text],input[type=search],input[type=date],select,textarea{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px}
+input[type=text],input[type=search],input[type=date],input[type=password],input[type=email],select,textarea{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px}
 input:focus,select:focus,textarea:focus{border-color:var(--band);outline:none}
 .btn{border:0;background:var(--band);color:#fff;font-weight:800;border-radius:12px;padding:9px 16px;min-height:44px}
 .btn.ghost{background:var(--soft);color:var(--ink)}
@@ -232,3 +232,13 @@ details.donebox summary{cursor:pointer;font-weight:800;padding:8px 4px;min-heigh
 .calm .parade,.calm .fly,.calm .banner{display:none}
 .sheet form{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .parse:empty{min-height:0;margin:0}
+.login .fields{display:grid;gap:12px;width:100%}
+.login .fields[hidden]{display:none}
+.login .more{width:100%;text-align:left;font-weight:700;font-size:14px}
+.login .more summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.login .more .fld{margin-top:6px}
+.linkbtn{background:none;border:0;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:6px}
+.login{overflow:auto}
+.login .fld[hidden]{display:none}
+.login{place-items:start center}
+.login .in{margin:auto 0}

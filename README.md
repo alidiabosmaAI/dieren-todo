@@ -1,65 +1,67 @@
 # Dieren To Do
 
-Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sorteren zichzelf en je sleept ze van de ene lijst naar de andere. Rond je taken af, dan krijg je XP, niveaus en badges, en komen er blije dieren bij. Je kiest zelf je dier: cavia of olifant.
+Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sorteren zichzelf en je sleept ze van de ene lijst naar de andere. Rond je taken af, dan krijg je XP, niveaus en badges, en komen er blije dieren bij. Je kiest zelf je dier: cavia, olifant of schildpad.
 
 Daarnaast zijn er rustige hulpmiddelen om je taken bij te houden: snel invoeren in één regel, "Mijn dag", een focusmodus met timer, stapjes en e-mails uit Outlook opslaan als taak.
 
-## Waar staan je gegevens?
+## Gratis gebruiken met GitHub
 
-- Op je **eigen server** bij een Europese aanbieder. In deze handleiding is dat Hetzner, een Duits bedrijf met servers in Duitsland en Finland.
-- De app laadt niets van Google of andere Amerikaanse diensten. De lettertypen en alle code staan op je eigen server.
-- Iedereen logt in met een eigen e-mailadres en wachtwoord, en ziet alleen de eigen taken.
-- Alleen de beheerder (jij) kan accounts aanmaken. Vreemden kunnen zich niet registreren.
-- Na een paar foute inlogpogingen moet je even wachten. Dat maakt wachtwoorden raden lastig.
-- De verbinding is versleuteld (https).
-- Elke nacht maakt de server een back-up. De laatste 14 blijven bewaard.
+De app staat gratis op GitHub Pages. Je taken komen in een **privé GitHub-repository** te staan, als één bestand per persoon. Er is geen server nodig.
 
-Wat je moet weten:
-- De schijf van de server is niet extra versleuteld. Hetzner zou in theorie bij de gegevens kunnen, net als bij elke hostingpartij.
-- Sla je e-mails van je werk op? Controleer dan of je werkgever toestaat dat je werkmail in een eigen app bewaart. In de app kun je ook kiezen om alleen het onderwerp en de afzender te bewaren.
+### Hoe veilig is dit?
 
-## Zo zet je de app online
+- Je taken worden **op je telefoon versleuteld** met je geheime zin, voordat ze naar GitHub gaan. Op GitHub staat alleen onleesbare tekst.
+- GitHub (van Microsoft) bewaart de bestanden in de VS. Microsoft kan je taken niet lezen, maar ziet wel de bestandsnamen (je naam in de app) en wanneer je iets opslaat.
+- De repository is privé. Alleen wie de GitHub-sleutel heeft, kan erbij.
+- Iedereen heeft een eigen geheime zin. Je partner kan jouw taken dus niet lezen, ook al gebruiken jullie dezelfde sleutel.
+- Ben je je geheime zin kwijt? Dan kan niemand je taken meer openen, ook jij niet. Download af en toe een back-up (onderaan in de app).
+- Wie de GitHub-sleutel heeft, kan bestanden in de datarepository wissen. GitHub bewaart wel elke oude versie, dus je kunt altijd terug.
+- Sla je e-mails van je werk op? Controleer dan of je werkgever dat toestaat. Je kunt ook alleen het onderwerp en de afzender bewaren.
 
-Dit kost ongeveer 20 minuten. Een server kost ongeveer 4 tot 6 euro per maand. Controleer de actuele prijs bij Hetzner.
+### Stap 1. App online zetten (eenmalig)
 
-### Stap 1. Server huren
+1. Ga in deze repository (`dieren-todo`) naar **Settings** en dan **Pages**.
+2. Kies bij **Source**: *Deploy from a branch*. Kies bij **Branch**: `main` en `/ (root)`. Klik op **Save**.
+3. Na een minuut staat de app op `https://jouwnaam.github.io/dieren-todo/`.
 
-1. Ga naar <https://www.hetzner.com/cloud> en maak een account aan.
-2. Maak een nieuw project en klik op **Server toevoegen**.
-3. Kies deze instellingen:
-   - **Locatie:** Neurenberg, Falkenstein (Duitsland) of Helsinki (Finland).
-   - **Image:** Ubuntu 24.04.
-   - **Type:** de kleinste gedeelde server is genoeg.
-   - **Netwerk:** openbaar IPv4 aan.
-   - **SSH-sleutel:** mag je overslaan. Hetzner mailt je dan een wachtwoord voor de server. Dat heb je normaal niet nodig.
-   - **Back-ups:** zet dit aan. Dat kost iets extra, maar dan heb je ook een kopie buiten de server.
-4. Open in deze repository het bestand [`server/setup.sh`](server/setup.sh) en kopieer de hele inhoud.
-5. Plak het bij **Cloud config**. Vul bovenaan bij `ADMIN_EMAIL` en `ADMIN_PASSWORD` je e-mailadres en een lang wachtwoord in. Dit wordt je **beheerderswachtwoord**.
-6. Klik op **Maken en kopen**. Wacht ongeveer 5 minuten.
+### Stap 2. Privé repository voor de taken maken (eenmalig)
 
-### Stap 2. App openen
+1. Klik rechtsboven op GitHub op **+** en dan **New repository**.
+2. Naam: `dieren-todo-data`. Kies **Private**. Vink **Add a README file** aan.
+3. Klik op **Create repository**.
 
-Je adres is het IP-adres van je server, met streepjes in plaats van punten, plus `.sslip.io`. Het IP-adres zie je bij Hetzner.
+Kies je een andere naam? Pas dan `dataRepo` aan in `config.js`.
 
-Voorbeeld: IP-adres `49.12.34.56` wordt <https://49-12-34-56.sslip.io>.
+### Stap 3. GitHub-sleutel maken (eenmalig)
 
-De eerste keer kan het een minuut duren, omdat de server dan een beveiligingscertificaat ophaalt.
+1. Ga naar <https://github.com/settings/personal-access-tokens/new> (Settings → Developer settings → Personal access tokens → Fine-grained tokens).
+2. **Token name:** `dieren-todo`.
+3. **Expiration:** kies de langste periode. Daarna maak je een nieuwe sleutel en vul je die opnieuw in.
+4. **Repository access:** *Only select repositories* en kies `dieren-todo-data`.
+5. **Permissions** → **Repository permissions** → **Contents**: *Read and write*.
+6. Klik op **Generate token** en kopieer de sleutel (begint met `github_pat_`). Je ziet hem maar één keer.
 
-### Stap 3. Accounts maken voor jou en je partner
+Bewaar de sleutel op een veilige plek, bijvoorbeeld in je wachtwoordbeheerder. Deze sleutel geeft alleen toegang tot `dieren-todo-data`, niet tot je andere repositories.
 
-1. Ga naar je adres met `/_/` erachter, bijvoorbeeld `https://49-12-34-56.sslip.io/_/`.
-2. Log in met je beheerderswachtwoord.
-3. Klik links op **users** en dan op **New record**.
-4. Vul een e-mailadres, een wachtwoord (twee keer) en een naam in. Klik op **Create**.
-5. Doe dit voor jezelf en voor je partner. Kies voor jezelf een ander wachtwoord dan je beheerderswachtwoord.
+### Stap 4. App op je iPhone zetten en inloggen
 
-Wachtwoord vergeten? Open in het beheer de gebruiker, vul een nieuw wachtwoord in en sla op.
+1. Open de app in **Safari** en tik op de deelknop. Kies **Zet op beginscherm**.
+2. Open de app vanaf je beginscherm.
+3. Vul in:
+   - **Je naam**, bijvoorbeeld `ali`. Je partner kiest een andere naam.
+   - **Geheime zin:** iets dat je goed onthoudt, minstens 8 tekens. De eerste keer typ je hem twee keer.
+   - **GitHub-sleutel:** de sleutel uit stap 3.
 
-### Stap 4. Op je iPhone zetten
+Op elk apparaat log je één keer in met dezelfde naam en geheime zin. Daarna onthoudt het apparaat dat. Wijzigingen worden binnen ongeveer een halve minuut op je andere apparaten zichtbaar, en meteen als je de app opent.
 
-1. Open je adres in **Safari**.
-2. Tik op de deelknop (vierkantje met pijl) en kies **Zet op beginscherm**.
-3. De app staat nu als icoon op je beginscherm en opent zonder adresbalk.
+### Je partner (en later studenten)
+
+- Je partner gebruikt dezelfde app, dezelfde GitHub-sleutel, een **eigen naam** en een **eigen geheime zin**. Geef de sleutel persoonlijk door, niet via een openbaar kanaal.
+- Voor studenten kun je beter een aparte datarepository en een aparte sleutel maken. Dan staan hun taken los van die van jullie.
+
+### Eerst proberen zonder koppeling
+
+Op het inlogscherm kun je kiezen voor **Eerst proberen zonder koppeling**. Je taken staan dan alleen op dat apparaat. Koppel je later met GitHub, dan gaan die taken mee naar je nieuwe account.
 
 ## Functies
 
@@ -106,17 +108,16 @@ Onderaan de app kies je je dier. Die keuze wordt per account bewaard. Een nieuw 
 ### Back-up
 Onderaan staat **Back-up downloaden**. Daarmee krijg je een bestand met al je taken. Met **Back-up terugzetten** zet je ze terug.
 
-## Updates
+## Liever een eigen server in Europa? (betaald)
 
-De server haalt elke nacht de nieuwste versie van deze repository (branch `main`) op. Alles wat in `main` staat, komt dus op je server. Geef daarom alleen mensen die je vertrouwt schrijfrechten op deze repository.
+Wil je later dat alles in Europa staat? De app werkt ook met een eigen PocketBase-server, bijvoorbeeld bij Hetzner (ongeveer 4 tot 6 euro per maand).
 
-## Eigen domeinnaam (optioneel)
+1. Maak bij Hetzner een server met Ubuntu 24.04 in Duitsland of Finland.
+2. Plak de inhoud van [`server/setup.sh`](server/setup.sh) bij **Cloud config** en vul bovenaan je e-mailadres en een lang beheerderswachtwoord in.
+3. Na ongeveer 5 minuten staat de app op `https://<ip-adres-met-streepjes>.sslip.io`, bijvoorbeeld `https://49-12-34-56.sslip.io`.
+4. Maak accounts in het beheer op hetzelfde adres met `/_/` erachter: **users** → **New record**.
 
-Wil je een adres als `taken.jouwnaam.nl`? Koop een domeinnaam bij een Nederlandse registrar en maak een A-record naar het IP-adres van je server. Vul de naam in bij `DOMAIN` in `server/setup.sh` voordat je de server maakt.
-
-## Zonder server proberen
-
-Zolang `config.js` op `null` staat, bewaart de app je taken alleen in de browser. Zo kun je de app ook via GitHub Pages bekijken.
+De server maakt elke nacht een back-up en haalt elke nacht de nieuwste versie van deze repository op. Geef daarom alleen mensen die je vertrouwt schrijfrechten op deze repository.
 
 ## Bestanden
 
@@ -126,9 +127,9 @@ Zolang `config.js` op `null` staat, bewaart de app je taken alleen in de browser
 | `style.css` | Kleuren en opmaak |
 | `app.js` | Hoe de app werkt: taken, lijsten, sorteren, XP, focus, e-mail plakken |
 | `animals.js` | De dieren: tekeningen, kleuren, niveaunamen, geluiden |
-| `store.js` | Opslaan op je server of in de browser |
-| `config.js` | Waar de taken bewaard worden |
-| `pb_migrations/` | Opzet van de database en de beveiligingsregels |
-| `server/setup.sh` | Installatie van de server |
-| `server/update.sh` | Elke nacht de app bijwerken |
+| `store.js` | Opslaan: versleuteld op GitHub, op een eigen server of alleen in de browser |
+| `config.js` | Naam van de datarepository (en eventueel je eigen server) |
+| `pb_migrations/` | Alleen voor een eigen server: opzet van de database |
+| `server/setup.sh` | Alleen voor een eigen server: installatie |
+| `server/update.sh` | Alleen voor een eigen server: elke nacht bijwerken |
 | `vendor/`, `fonts/` | PocketBase-code en lettertypen, zodat niets van buiten geladen wordt |

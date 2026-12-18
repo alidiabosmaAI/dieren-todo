@@ -48,45 +48,62 @@ function wheek(ac) {
 }
 
 /* ---------- olifant ---------- */
+const sparkle = (x, y, r = 5) => `<path d="M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z" fill="#ffd23f"/>`;
 const GREYS = [['#9ba6b2', '#87929f', '#f2b8c6'], ['#7f8b98', '#6b7684', '#e9a9b9'], ['#b9c3cc', '#a2adb8', '#f6c7d2'], ['#f3a9c4', '#e58fb0', '#ffd6e4'], ['#8e9aa8', '#7a8694', '#f0b3c3'], ['#a99f98', '#958b84', '#f2bccb']];
 function olifant(i, mood) {
   const [f, d, e] = GREYS[i % GREYS.length];
-  const trunk = mood === 'party' ? 'M106 40q16-4 15-22q-1-6-6-7' : 'M107 42q10 8 8 22q-1 7-7 8';
-  const drops = mood === 'party'
-    ? '<circle cx="112" cy="5" r="2.4" fill="#5ab4f0"/><circle cx="121" cy="3" r="2" fill="#5ab4f0"/><circle cx="104" cy="3" r="1.8" fill="#5ab4f0"/><circle cx="117" cy="-2" r="1.6" fill="#5ab4f0"/>'
-    : '';
+  const extra = mood === 'party' ? sparkle(100, 6) + sparkle(116, 12, 4) + sparkle(86, 2, 3.5) : '';
   return `<svg viewBox="0 -6 124 88" aria-hidden="true">${zz(mood)}${shadow}
   <path d="M13 40q-8 4-6 14" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>
   <rect x="20" y="54" width="13" height="23" rx="5" fill="${d}"/><rect x="60" y="54" width="13" height="23" rx="5" fill="${d}"/>
   <ellipse cx="50" cy="44" rx="38" ry="25" fill="${f}"/>
   <rect x="34" y="56" width="13" height="22" rx="5" fill="${f}"/><rect x="72" y="56" width="13" height="22" rx="5" fill="${f}"/>
-  <path d="${trunk}" stroke="${f}" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M107 42q10 8 8 22q-1 7-7 8" stroke="${f}" stroke-width="10" fill="none" stroke-linecap="round"/>
   <circle cx="94" cy="36" r="20" fill="${f}"/>
   <ellipse cx="80" cy="37" rx="14" ry="19" fill="${d}"/>
   <ellipse cx="80" cy="38" rx="8.5" ry="12.5" fill="${e}"/>
   ${eyes(mood, 100, 31)}
-  <path d="M103 48q6 3 10 1" stroke="#fffaf0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
   <circle cx="103" cy="40" r="3.6" fill="#ff8fab" opacity="${mood === 'sleep' ? 0 : .5}"/>
-  ${drops}</svg>`;
+  ${extra}</svg>`;
 }
-function toeter(ac) {
+// Zacht, warm belletje (twee tonen, zoals een houten xylofoon).
+function chime(ac, notes, type = 'sine', len = .35) {
   const t0 = ac.currentTime;
-  const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter();
-  const l = ac.createOscillator(), lg = ac.createGain();
-  o.type = 'sawtooth';
-  o.frequency.setValueAtTime(220, t0);
-  o.frequency.exponentialRampToValueAtTime(560, t0 + .12);
-  o.frequency.exponentialRampToValueAtTime(430, t0 + .45);
-  l.frequency.value = 14; lg.gain.value = 14;
-  l.connect(lg).connect(o.frequency);
-  fl.type = 'lowpass'; fl.frequency.value = 1800;
-  g.gain.setValueAtTime(0, t0);
-  g.gain.linearRampToValueAtTime(.08, t0 + .05);
-  g.gain.setValueAtTime(.08, t0 + .35);
-  g.gain.exponentialRampToValueAtTime(.001, t0 + .5);
-  o.connect(fl).connect(g).connect(ac.destination);
-  o.start(t0); l.start(t0); o.stop(t0 + .52); l.stop(t0 + .52);
+  notes.forEach((f, k) => {
+    const o = ac.createOscillator(), g = ac.createGain(), s = t0 + k * .13;
+    o.type = type;
+    o.frequency.setValueAtTime(f, s);
+    g.gain.setValueAtTime(0, s);
+    g.gain.linearRampToValueAtTime(.14, s + .01);
+    g.gain.exponentialRampToValueAtTime(.001, s + len);
+    o.connect(g).connect(ac.destination);
+    o.start(s); o.stop(s + len + .02);
+  });
 }
+const olifantGeluid = ac => chime(ac, [523, 659, 784]);
+
+/* ---------- schildpad ---------- */
+const SHELLS = [['#4f8f46', '#3a6d34', '#8cc07a', '#a9cf85'], ['#7a5a3a', '#5c432a', '#b08a5e', '#b9d08f'], ['#2f7d7a', '#215c5a', '#6fb5ae', '#a7d3a0'], ['#8f8a3c', '#6c682c', '#c4bd6a', '#b4cf8a'], ['#5d6fa8', '#45537f', '#9aa8d6', '#a9cf95'], ['#a3683a', '#7c4f2b', '#d59a62', '#b6d28c']];
+function schildpad(i, mood) {
+  const [sh, dk, lt, skin] = SHELLS[i % SHELLS.length];
+  const head = mood === 'sleep' ? 'cx="99" cy="58" r="10"' : 'cx="106" cy="50" r="13"';
+  const face = mood === 'sleep'
+    ? ''
+    : `${eyes(mood, 110, 46)}<path d="M108 55q4 3 8 0" stroke="#2c3a22" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="104" cy="53" r="3" fill="#ff8fab" opacity=".5"/>`;
+  const extra = mood === 'party' ? sparkle(96, 14) + sparkle(114, 22, 4) + sparkle(30, 12, 3.5) : '';
+  return `<svg viewBox="0 0 124 82" aria-hidden="true">${zz(mood)}${shadow}
+  <path d="M18 60l-10 4 10 2z" fill="${skin}"/>
+  <rect x="24" y="60" width="14" height="16" rx="6" fill="${skin}"/><rect x="76" y="60" width="14" height="16" rx="6" fill="${skin}"/>
+  <path d="M88 58q8-8 14-8" stroke="${skin}" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <circle ${head} fill="${skin}"/>
+  <path d="M16 62C16 34 36 18 60 18s44 16 44 44z" fill="${sh}"/>
+  <path d="M48 26l12-4 12 4 2 13-14 7-14-7z" fill="${lt}" opacity=".85"/>
+  <path d="M28 46l14-6 8 12-6 10H30z" fill="${lt}" opacity=".85"/>
+  <path d="M92 46l-14-6-8 12 6 10h14z" fill="${lt}" opacity=".85"/>
+  <rect x="12" y="58" width="96" height="8" rx="4" fill="${dk}"/>
+  ${face}${extra}</svg>`;
+}
+const schildpadGeluid = ac => chime(ac, [440, 660], 'triangle', .25);
 
 export const ANIMALS = {
   cavia: {
@@ -107,14 +124,28 @@ export const ANIMALS = {
     key: 'olifant', name: 'Olifant', title: 'Olifant To Do',
     tagline: 'Rond je taken af en kijk hoe de kudde groeit.',
     colors: { band: 'light-dark(#2f8ed6,#174c7a)', band2: 'light-dark(#79c1f0,#1f6399)', ground: 'light-dark(#e0b45a,#8a6a2c)' },
-    titles: ['Babyolifant', 'Pinda-eter', 'Slurfzwaaier', 'Stampvoeter', 'Waterspuiter', 'Toeteraar', 'Kuddeleider', 'Savannekoning', 'Olifantenlegende'],
-    draw: olifant, sound: toeter,
+    titles: ['Babyolifant', 'Pinda-eter', 'Flapoor', 'Stapper', 'Kuddevriend', 'Slimme olifant', 'Kuddeleider', 'Savannekoning', 'Olifantenlegende'],
+    draw: olifant, sound: olifantGeluid,
     say: {
       sleep: 'Zzz… maak me wakker door een taak af te ronden.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een olifant mee.`,
-      happy: left => `Toeteroe! Nog ${left} voor je dagdoel.`,
-      party: n => `Dagdoel gehaald! ${n} olifanten spuiten van blijdschap.`,
+      happy: left => `Wat goed! Nog ${left} voor je dagdoel.`,
+      party: n => `Dagdoel gehaald! ${n} olifanten maken een vreugdedansje.`,
       goal: 'De kudde viert feest',
+    },
+  },
+  schildpad: {
+    key: 'schildpad', name: 'Schildpad', title: 'Schildpad To Do',
+    tagline: 'Rond je taken af. Stap voor stap komen er schildpadden bij.',
+    colors: { band: 'light-dark(#139a8f,#0c5e58)', band2: 'light-dark(#6fd3c6,#127a72)', ground: 'light-dark(#e6c88c,#86703f)' },
+    titles: ['Babyschildpad', 'Blaadjeseter', 'Rustige stapper', 'Schildpoetser', 'Zonnebader', 'Volhouder', 'Wijze schildpad', 'Eeuwenoude schildpad', 'Schildpadlegende'],
+    draw: schildpad, sound: schildpadGeluid,
+    say: {
+      sleep: 'Zzz… ik zit nog in mijn schild. Rond een taak af om me wakker te maken.',
+      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een schildpad mee.`,
+      happy: left => `Stap voor stap! Nog ${left} voor je dagdoel.`,
+      party: n => `Dagdoel gehaald! ${n} schildpadden vieren feest.`,
+      goal: 'De schildpadden vieren feest',
     },
   },
 };
