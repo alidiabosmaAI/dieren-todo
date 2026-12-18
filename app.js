@@ -230,7 +230,7 @@ function renderMeadow() {
   const key = animal + m + count;
   if (key === lastMeadow) return;
   lastMeadow = key;
-  const el = $('#meadow'); el.className = 'meadow mood-' + m;
+  const el = $('#meadow'); el.className = 'meadow mood-' + m; el.dataset.a = animal;
   el.innerHTML = Array.from({ length: count }, (_, i) => `<div class="cv">${A().draw(i, m)}</div>`).join('');
 }
 function renderLists() {
@@ -246,6 +246,7 @@ function renderLists() {
   vt.readOnly = isSmart; vt.title = isSmart ? '' : 'Klik om de naam te wijzigen';
   $('#delList').hidden = isSmart || view === 'inbox';
 }
+const BIN = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const STAR = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></svg>';
 function taskHTML(t) {
   const [dl, dc] = dueLabel(t.due);
@@ -254,16 +255,20 @@ function taskHTML(t) {
   if (dl && !t.done) meta.push(`<span class="${dc}">${esc(dl)}</span>`);
   if (t.est && !t.done) meta.push(`<span>${esc(estLabel(t.est))}</span>`);
   const steps = t.steps || [];
-  if (steps.length) meta.push(`<span>${steps.filter(s => s.done).length}/${steps.length} stapjes</span>`);
+  if (steps.length) meta.push(`<span>${steps.filter(s => s.done).length}/${steps.length} subtaken</span>`);
   if (t.source === 'email') meta.push('<span class="tag">e-mail</span>');
   if (t.done && t.doneAt) meta.push(`<span>afgerond ${esc(parse(t.doneAt).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }))}</span>`);
   const note = (t.notes || '').split('\n').find(x => x.trim()) || '';
   const p = [1, 2, 3, 4].includes(+t.prio) ? +t.prio : 3;
+  const subs = !t.done && steps.length ? `<ul class="subs">${steps.map(s => `<li class="sub${s.done ? ' ok' : ''}"><button type="button" class="schk" data-act="step" data-step="${esc(s.id)}" aria-pressed="${!!s.done}" aria-label="${esc(s.text)}${s.done ? ', af' : ''}"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>${esc(s.text)}</span></li>`).join('')}<li class="subadd"><button type="button" data-act="addsub">+ Volgende stap</button></li></ul>` : '';
+  const right = t.done
+    ? `<button class="del" type="button" data-act="del" title="Verwijderen" aria-label="Taak verwijderen">${BIN}</button>`
+    : `<button class="star" type="button" data-act="star" aria-pressed="${isPicked(t)}" title="${isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten'}" aria-label="${isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten'}">${STAR}</button>
+ <button class="pb" type="button" data-act="prio" title="Prioriteit ${p} · ${PRIO[p]} (klik om te wijzigen)" aria-label="Prioriteit ${p}, klik om te wijzigen">${p}</button>`;
   return `<li class="task${t.done ? ' done' : ''}" style="--c:var(--p${p})" data-id="${esc(t.id)}" draggable="${!t.done}">
  <button class="chk" type="button" data-act="done" aria-label="${t.done ? 'Markeer als niet af' : 'Markeer als af'}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <button class="body" type="button" data-act="edit"><div class="ttl">${esc(t.title)}</div>${note ? `<div class="note">${esc(note)}</div>` : ''}${meta.length ? `<div class="meta">${meta.join('')}</div>` : ''}</button>
- <button class="star" type="button" data-act="star" aria-pressed="${isPicked(t)}" title="${isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten'}" aria-label="${isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten'}">${STAR}</button>
- <button class="pb" type="button" data-act="prio" title="Prioriteit ${p} · ${PRIO[p]} (klik om te wijzigen)" aria-label="Prioriteit ${p}, klik om te wijzigen">${p}</button></li>`;
+ ${right}${subs}</li>`;
 }
 function visibleOpen() {
   const ql = q.trim().toLowerCase();
@@ -296,6 +301,7 @@ function renderTasks() {
     : done.length ? 'Alles af in deze lijst. Mooi werk!' : 'Nog geen taken. Voeg hierboven je eerste taak toe.';
   $('#tasks').innerHTML = h || `<li class="empty"><span class="cv">${A().draw(2, 'happy')}</span>${emptyTxt}</li>`;
   $('#doneSum').textContent = `Afgerond (${done.length})`;
+  $('#clearDone').textContent = done.length === 1 ? 'Afgeronde taak verwijderen' : `Alle ${done.length} afgeronde taken verwijderen`;
   $('#doneBox').hidden = !done.length;
   $('#doneList').innerHTML = done.slice(0, 200).map(taskHTML).join('');
   // Rustige melding over taken die uitliepen.
@@ -358,12 +364,32 @@ function removeTask(id) {
   const [t] = S.tasks.splice(i, 1); delTask(id); render();
   toast(`"${t.title}" verwijderd`, () => { S.tasks.push(t); saveTask(t); render(); });
 }
-function toggleStep(t, sid) {
+function toggleStep(t, sid, from) {
   const s = (t.steps || []).find(x => x.id === sid); if (!s) return;
   s.done = !s.done;
   addXp(s.done ? STEP_XP : -STEP_XP);
-  if (s.done) playSound();
   saveTask(t);
+  if (s.done) feed(from);
+}
+function clearDone() {
+  const gone = S.tasks.filter(t => t.done && inView(t)); if (!gone.length) return;
+  const ids = new Set(gone.map(t => t.id));
+  S.tasks = S.tasks.filter(t => !ids.has(t.id));
+  gone.forEach(t => delTask(t.id)); render();
+  toast(gone.length === 1 ? '1 afgeronde taak verwijderd' : `${gone.length} afgeronde taken verwijderd`, () => { gone.forEach(t => { S.tasks.push(t); saveTask(t); }); render(); });
+}
+function addSubInline(li, t) {
+  const add = li.querySelector('.subadd'); if (!add) return;
+  add.innerHTML = '<input type="text" maxlength="120" placeholder="Volgende stap" aria-label="Volgende stap">';
+  const inp = add.firstChild; inp.focus();
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { renderTasks(); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); const v = inp.value.trim(); if (!v) return renderTasks();
+    t.steps = [...(t.steps || []), { id: uid(), text: v, done: false }]; saveTask(t); renderTasks();
+    $(`#tasks .task[data-id="${CSS.escape(t.id)}"] .subadd button`)?.click();
+  });
+  inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp && !inp.value.trim()) renderTasks(); }, 150));
 }
 
 /* ---------- feest ---------- */
@@ -381,6 +407,59 @@ function celebrate(from, xp, bonus) {
   const p = document.createElement('div'); p.className = 'fly xp'; p.style.left = (x + 36) + 'px'; p.style.top = (y - 10) + 'px'; p.textContent = `+${xp} XP${bonus ? ' op tijd!' : ''}`;
   document.body.append(c, p); setTimeout(() => { c.remove(); p.remove(); }, 1300);
   setTimeout(() => { const m = $('#meadow .cv'); if (m) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }, 350);
+}
+// Subtaak af: het dier krijgt een snoepje (wortel, appel of aardbei).
+function snackSound() {
+  if (S.stats.sound === false || S.stats.calm) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = ac.currentTime;
+    [0, .09].forEach((d, k) => {
+      const o = ac.createOscillator(), g = ac.createGain(), s = t0 + d;
+      o.type = 'sine'; o.frequency.setValueAtTime(k ? 880 : 660, s);
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.08, s + .01); g.gain.exponentialRampToValueAtTime(.001, s + .12);
+      o.connect(g).connect(ac.destination); o.start(s); o.stop(s + .14);
+    });
+  } catch (e) { /* geen geluid */ }
+}
+function feed(from) {
+  snackSound();
+  const tr = A().treat;
+  if (S.stats.calm || !tr) { toast(`+${STEP_XP} XP`); return; }
+  const all = [...document.querySelectorAll('#meadow .cv')].filter(c => { const b = c.getBoundingClientRect(); return b.bottom > 40 && b.top < innerHeight - 40; });
+  let target = all[Math.floor(Math.random() * all.length)], peek = null;
+  if (!target) {
+    // De wei is niet in beeld: het dier komt even onderin het scherm kijken.
+    peek = document.createElement('div'); peek.className = 'peek cv';
+    peek.innerHTML = A().draw(Math.floor(Math.random() * 6), 'happy');
+    document.body.append(peek); target = peek;
+  }
+  const r = from?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
+  const sx = r.left + r.width / 2, sy = r.top;
+  const xp = document.createElement('div'); xp.className = 'fly xp small'; xp.style.left = (sx + 18) + 'px'; xp.style.top = (sy - 6) + 'px'; xp.textContent = `+${STEP_XP} XP`;
+  document.body.append(xp); setTimeout(() => xp.remove(), 1300);
+  const tb = target?.getBoundingClientRect();
+  const el = document.createElement('div'); el.className = 'treat'; el.innerHTML = tr.svg;
+  el.style.left = sx + 'px'; el.style.top = sy + 'px';
+  document.body.append(el);
+  const onScreen = !!tb;
+  const dx = onScreen ? tb.left + tb.width * .8 - sx : 0, dy = onScreen ? tb.top + tb.height * .45 - sy : -80;
+  const anim = el.animate([
+    { transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 },
+    { transform: `translate(calc(-50% + ${dx * .5}px), calc(-50% + ${Math.min(dy, 0) * .5 - 70}px)) scale(1.1) rotate(-20deg)`, opacity: 1, offset: .45 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.7) rotate(15deg)`, opacity: 1, offset: .9 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.2)`, opacity: 0 },
+  ], { duration: 900, easing: 'ease-in-out' });
+  anim.onfinish = () => {
+    el.remove();
+    if (!onScreen) return;
+    target.classList.remove('munch'); void target.offsetWidth; target.classList.add('munch');
+    const h = document.createElement('div'); h.className = 'fly heart'; h.textContent = '♥';
+    h.style.left = (tb.left + tb.width * .7) + 'px'; h.style.top = (tb.top) + 'px';
+    document.body.append(h); setTimeout(() => h.remove(), 1200);
+    setTimeout(() => target.classList.remove('munch'), 1000);
+    if (peek) setTimeout(() => { peek.classList.add('away'); setTimeout(() => peek.remove(), 500); }, 1300);
+  };
 }
 function banner(t, s) {
   if (S.stats.calm) return;
@@ -510,7 +589,7 @@ $('#fStart').addEventListener('click', () => {
   clearInterval(fTimer); fTimer = setInterval(tick, 1000); tick();
   if (t.startedOn !== today()) { t.startedOn = today(); saveTask(t); addXp(START_XP); toast(`+${START_XP} XP omdat je begint`); }
 });
-$('#fSteps').addEventListener('change', e => { const id = e.target.dataset.step, t = focusTask(); if (id && t) { toggleStep(t, id); renderFocus(); } });
+$('#fSteps').addEventListener('change', e => { const id = e.target.dataset.step, t = focusTask(); if (id && t) { toggleStep(t, id, e.target); renderFocus(); } });
 
 /* ---------- back-up ---------- */
 $('#exportBtn').addEventListener('click', () => {
@@ -609,12 +688,16 @@ function onTaskClick(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const id = b.closest('.task').dataset.id, t = S.tasks.find(x => x.id === id); if (!t) return;
   if (b.dataset.act === 'done') toggleDone(id, b);
+  else if (b.dataset.act === 'step') { toggleStep(t, b.dataset.step, b); renderTasks(); }
+  else if (b.dataset.act === 'addsub') addSubInline(b.closest('.task'), t);
+  else if (b.dataset.act === 'del') removeTask(id);
   else if (b.dataset.act === 'prio') { t.prio = t.prio % 4 + 1; saveTask(t); renderTasks(); }
   else if (b.dataset.act === 'star') togglePick(t);
   else openEdit(id);
 }
 $('#tasks').addEventListener('click', onTaskClick);
 $('#doneList').addEventListener('click', onTaskClick);
+$('#clearDone').addEventListener('click', clearDone);
 
 /* slepen */
 let dragId = null;
@@ -628,7 +711,7 @@ $('#lists').addEventListener('drop', e => { const b = e.target.closest('[data-li
 const editTask = () => S.tasks.find(x => x.id === editId);
 function renderSteps() {
   const t = editTask(); if (!t) return;
-  $('#eSteps').innerHTML = (t.steps || []).map(s => `<li class="step${s.done ? ' ok' : ''}"><input type="checkbox" data-step="${esc(s.id)}" ${s.done ? 'checked' : ''} aria-label="${esc(s.text)}"><span>${esc(s.text)}</span><button type="button" class="x" data-del="${esc(s.id)}" aria-label="Stapje verwijderen">×</button></li>`).join('');
+  $('#eSteps').innerHTML = (t.steps || []).map(s => `<li class="step${s.done ? ' ok' : ''}"><input type="checkbox" data-step="${esc(s.id)}" ${s.done ? 'checked' : ''} aria-label="${esc(s.text)}"><span>${esc(s.text)}</span><button type="button" class="x" data-del="${esc(s.id)}" aria-label="Subtaak verwijderen">×</button></li>`).join('');
 }
 function openEdit(id) {
   const t = S.tasks.find(x => x.id === id); if (!t) return; editId = id;
@@ -648,7 +731,7 @@ function addStep() {
 }
 $('#eStepAdd').addEventListener('click', addStep);
 $('#eStepNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } });
-$('#eSteps').addEventListener('change', e => { const id = e.target.dataset.step, t = editTask(); if (id && t) { toggleStep(t, id); renderSteps(); } });
+$('#eSteps').addEventListener('change', e => { const id = e.target.dataset.step, t = editTask(); if (id && t) { toggleStep(t, id, e.target); renderSteps(); } });
 $('#eSteps').addEventListener('click', e => {
   const id = e.target.closest('[data-del]')?.dataset.del, t = editTask(); if (!id || !t) return;
   const s = t.steps.find(x => x.id === id); if (s?.done) addXp(-STEP_XP);

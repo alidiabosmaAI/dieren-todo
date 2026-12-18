@@ -2,7 +2,7 @@
 
 Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sorteren zichzelf en je sleept ze van de ene lijst naar de andere. Rond je taken af, dan krijg je XP, niveaus en badges, en komen er blije dieren bij. Je kiest zelf je dier: cavia, olifant of schildpad.
 
-Daarnaast zijn er rustige hulpmiddelen om je taken bij te houden: snel invoeren in één regel, "Mijn dag", een focusmodus met timer, stapjes en e-mails uit Outlook opslaan als taak.
+Daarnaast zijn er rustige hulpmiddelen om je taken bij te houden: snel invoeren in één regel, "Mijn dag", een focusmodus met timer, subtaken en e-mails uit Outlook opslaan als taak.
 
 ## Gratis gebruiken met GitHub
 
@@ -77,7 +77,8 @@ Op het inlogscherm kun je kiezen voor **Eerst proberen zonder koppeling**. Je ta
 - Sleep een taak naar een andere lijst. Op je telefoon tik je op de taak en kies je een andere lijst.
 - Taken sorteren zichzelf op prioriteit en daarna op deadline.
 - Tik op het cijfer rechts om de prioriteit snel te veranderen.
-- Tik op een taak voor een notitie, stapjes, deadline, prioriteit en tijdsduur.
+- Tik op een taak voor een notitie, subtaken, deadline, prioriteit en tijdsduur.
+- Afgeronde taken verwijder je met de prullenbak, of allemaal tegelijk met de knop boven de lijst "Afgerond".
 
 ### Snel invoeren
 Typ alles in één regel. De app haalt de deadline, prioriteit en tijd eruit:
@@ -95,7 +96,7 @@ Voorbeeld: `mail Jan over rooster morgen !1 15m`
 ### Rustige hulp om bij te blijven
 - **Mijn dag:** tik op het sterretje bij een taak. Kies er liefst niet meer dan 3.
 - **Focus:** je ziet één taak tegelijk. Met **Start 10 minuten** begin je gewoon even. Alleen al beginnen geeft XP.
-- **Stapjes:** knip een grote taak op in kleine stappen. Elk afgerond stapje geeft XP.
+- **Subtaken:** knip een grote taak op in kleine stappen. Ze staan onder de taak in de lijst. Rond je een subtaak af, dan krijgt je dier een snoepje: de cavia een wortel, de olifant een appel en de schildpad een aardbei. Het nieuwe dier in de wei krijg je pas als de hele taak af is.
 - **Snelle klusjes:** kies bij sorteren "Alleen snelle klusjes" voor taken van 15 minuten of minder.
 - **Uitgelopen taken** worden niet rood. Je krijgt een rustige melding met één knop om ze naar vandaag of morgen te zetten.
 - **Rustdag:** één dag per week overslaan mag. Je reeks loopt dan gewoon door.

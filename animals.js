@@ -23,13 +23,13 @@ function cavia(i, mood) {
   <path d="M10 52C10 28 34 18 62 18s50 10 50 32-20 26-50 26S10 74 10 52z" fill="${f}"/>
   <path d="M70 22c14-2 34 2 40 16 4 10 2 22-8 28-10 3-24 2-30-6-8-10-10-30-2-38z" fill="${p}"/>
   <path d="M20 34c6-10 18-12 22-6s-2 18-12 22-14-6-10-16z" fill="${p}" opacity=".9"/>
-  <ellipse cx="80" cy="23" rx="9" ry="6.5" fill="#e59a9a" transform="rotate(-20 80 23)"/>
-  <ellipse cx="80" cy="23.5" rx="5" ry="3.5" fill="#f6c2c2" transform="rotate(-20 80 23.5)"/>
+  <g class="ear"><ellipse cx="80" cy="23" rx="9" ry="6.5" fill="#e59a9a" transform="rotate(-20 80 23)"/>
+  <ellipse cx="80" cy="23.5" rx="5" ry="3.5" fill="#f6c2c2" transform="rotate(-20 80 23.5)"/></g>
   ${eyes(mood, 95, 38)}
   <ellipse cx="111" cy="46" rx="3.2" ry="2.4" fill="#e86f8e"/>
   ${mouth}
   <circle cx="100" cy="48" r="4" fill="#ff8fab" opacity="${mood === 'sleep' ? 0 : .55}"/>
-  <path d="M112 50l9-2M112 52l9 2" stroke="#7a5a4a" stroke-width="1" opacity=".6"/>
+  <path class="whisk" d="M112 50l9-2M112 52l9 2" stroke="#7a5a4a" stroke-width="1" opacity=".6"/>
   </svg>`;
 }
 function wheek(ac) {
@@ -54,14 +54,14 @@ function olifant(i, mood) {
   const [f, d, e] = GREYS[i % GREYS.length];
   const extra = mood === 'party' ? sparkle(100, 6) + sparkle(116, 12, 4) + sparkle(86, 2, 3.5) : '';
   return `<svg viewBox="0 -6 124 88" aria-hidden="true">${zz(mood)}${shadow}
-  <path d="M13 40q-8 4-6 14" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path class="tail" d="M13 40q-8 4-6 14" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>
   <rect x="20" y="54" width="13" height="23" rx="5" fill="${d}"/><rect x="60" y="54" width="13" height="23" rx="5" fill="${d}"/>
   <ellipse cx="50" cy="44" rx="38" ry="25" fill="${f}"/>
   <rect x="34" y="56" width="13" height="22" rx="5" fill="${f}"/><rect x="72" y="56" width="13" height="22" rx="5" fill="${f}"/>
-  <path d="M107 42q10 8 8 22q-1 7-7 8" stroke="${f}" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path class="trunk" d="M107 42q10 8 8 22q-1 7-7 8" stroke="${f}" stroke-width="10" fill="none" stroke-linecap="round"/>
   <circle cx="94" cy="36" r="20" fill="${f}"/>
-  <ellipse cx="80" cy="37" rx="14" ry="19" fill="${d}"/>
-  <ellipse cx="80" cy="38" rx="8.5" ry="12.5" fill="${e}"/>
+  <g class="ear"><ellipse cx="80" cy="37" rx="14" ry="19" fill="${d}"/>
+  <ellipse cx="80" cy="38" rx="8.5" ry="12.5" fill="${e}"/></g>
   ${eyes(mood, 100, 31)}
   <circle cx="103" cy="40" r="3.6" fill="#ff8fab" opacity="${mood === 'sleep' ? 0 : .5}"/>
   ${extra}</svg>`;
@@ -92,18 +92,23 @@ function schildpad(i, mood) {
     : `${eyes(mood, 110, 46)}<path d="M108 55q4 3 8 0" stroke="#2c3a22" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="104" cy="53" r="3" fill="#ff8fab" opacity=".5"/>`;
   const extra = mood === 'party' ? sparkle(96, 14) + sparkle(114, 22, 4) + sparkle(30, 12, 3.5) : '';
   return `<svg viewBox="0 0 124 82" aria-hidden="true">${zz(mood)}${shadow}
-  <path d="M18 60l-10 4 10 2z" fill="${skin}"/>
-  <rect x="24" y="60" width="14" height="16" rx="6" fill="${skin}"/><rect x="76" y="60" width="14" height="16" rx="6" fill="${skin}"/>
-  <path d="M88 58q8-8 14-8" stroke="${skin}" stroke-width="12" fill="none" stroke-linecap="round"/>
-  <circle ${head} fill="${skin}"/>
+  <path class="tail" d="M18 60l-10 4 10 2z" fill="${skin}"/>
+  <rect class="leg l1" x="24" y="60" width="14" height="16" rx="6" fill="${skin}"/><rect class="leg l2" x="76" y="60" width="14" height="16" rx="6" fill="${skin}"/>
+  <g class="head"><path d="M88 58q8-8 14-8" stroke="${skin}" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <circle ${head} fill="${skin}"/></g>
   <path d="M16 62C16 34 36 18 60 18s44 16 44 44z" fill="${sh}"/>
   <path d="M48 26l12-4 12 4 2 13-14 7-14-7z" fill="${lt}" opacity=".85"/>
   <path d="M28 46l14-6 8 12-6 10H30z" fill="${lt}" opacity=".85"/>
   <path d="M92 46l-14-6-8 12 6 10h14z" fill="${lt}" opacity=".85"/>
   <rect x="12" y="58" width="96" height="8" rx="4" fill="${dk}"/>
-  ${face}${extra}</svg>`;
+  <g class="head">${face}</g>${extra}</svg>`;
 }
 const schildpadGeluid = ac => chime(ac, [440, 660], 'triangle', .25);
+
+/* ---------- snoepjes voor een afgeronde subtaak ---------- */
+const WORTEL = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 9c3 1 5 3 5 5L13 36c-2 1-4-1-3-3z" fill="#f28a1e"/><path d="M17 24l4 2M20 19l4 2M14 29l3 1.5" stroke="#c9660c" stroke-width="1.6" stroke-linecap="round"/><path d="M28 10c-1-4 0-7 2-8 0 3 1 5 2 7M30 11c2-3 5-4 7-3-2 2-4 3-6 4M29 10c-3-2-4-5-3-7 2 1 3 4 4 6" fill="#4aa63a"/></svg>';
+const APPEL = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 12c-4-3-14-2-14 9 0 9 6 16 10 16 2 0 3-1 4-1s2 1 4 1c4 0 10-7 10-16 0-11-10-12-14-9z" fill="#e5483f"/><path d="M12 18c-1 2-1 5 0 7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/><path d="M20 12c0-3 1-6 3-8" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M22 8c3-3 7-3 9-1-3 3-6 3-9 1z" fill="#4aa63a"/></svg>';
+const AARDBEI = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 15c0-3 5-5 12-5s12 2 12 5c0 9-7 20-12 22C15 35 8 24 8 15z" fill="#e8364a"/><g fill="#ffe08a"><circle cx="14" cy="18" r="1.1"/><circle cx="20" cy="16" r="1.1"/><circle cx="26" cy="18" r="1.1"/><circle cx="17" cy="24" r="1.1"/><circle cx="23" cy="24" r="1.1"/><circle cx="20" cy="30" r="1.1"/></g><path d="M20 12l-7-5 4 6-7 0 8 3zM20 12l7-5-4 6 7 0-8 3z" fill="#3f9a36"/><path d="M20 12V5" stroke="#3f9a36" stroke-width="2" stroke-linecap="round"/></svg>';
 
 export const ANIMALS = {
   cavia: {
@@ -112,6 +117,7 @@ export const ANIMALS = {
     colors: { band: 'light-dark(#ff8a1f,#b8560a)', band2: 'light-dark(#ffb25c,#8f430a)', ground: 'light-dark(#69b34c,#3f7a2c)' },
     titles: ['Babycavia', 'Hooiknabbelaar', 'Wortelzoeker', 'Komkommerkenner', 'Paprikaprof', 'Popcornkampioen', 'Wiekmeester', 'Hooibaal-baas', 'Cavialegende'],
     draw: cavia, sound: wheek,
+    treat: { name: 'een wortel', svg: WORTEL },
     say: {
       sleep: 'Zzz… maak me wakker door een taak af te ronden.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een vriendje mee.`,
@@ -126,6 +132,7 @@ export const ANIMALS = {
     colors: { band: 'light-dark(#2f8ed6,#174c7a)', band2: 'light-dark(#79c1f0,#1f6399)', ground: 'light-dark(#e0b45a,#8a6a2c)' },
     titles: ['Babyolifant', 'Pinda-eter', 'Flapoor', 'Stapper', 'Kuddevriend', 'Slimme olifant', 'Kuddeleider', 'Savannekoning', 'Olifantenlegende'],
     draw: olifant, sound: olifantGeluid,
+    treat: { name: 'een appel', svg: APPEL },
     say: {
       sleep: 'Zzz… maak me wakker door een taak af te ronden.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een olifant mee.`,
@@ -140,6 +147,7 @@ export const ANIMALS = {
     colors: { band: 'light-dark(#139a8f,#0c5e58)', band2: 'light-dark(#6fd3c6,#127a72)', ground: 'light-dark(#e6c88c,#86703f)' },
     titles: ['Babyschildpad', 'Blaadjeseter', 'Rustige stapper', 'Schildpoetser', 'Zonnebader', 'Volhouder', 'Wijze schildpad', 'Eeuwenoude schildpad', 'Schildpadlegende'],
     draw: schildpad, sound: schildpadGeluid,
+    treat: { name: 'een aardbei', svg: AARDBEI },
     say: {
       sleep: 'Zzz… ik zit nog in mijn schild. Rond een taak af om me wakker te maken.',
       ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een schildpad mee.`,

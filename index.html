@@ -84,7 +84,7 @@
   </div>
   <p class="nudge" id="nudge" hidden></p>
   <ul class="tasks" id="tasks"></ul>
-  <details class="donebox" id="doneBox"><summary id="doneSum">Afgerond</summary><ul class="tasks" id="doneList"></ul></details>
+  <details class="donebox" id="doneBox"><summary id="doneSum">Afgerond</summary><button type="button" class="linkbtn clear" id="clearDone">Afgeronde taken verwijderen</button><ul class="tasks" id="doneList"></ul></details>
  </main>
 </div>
 
@@ -107,9 +107,9 @@
   <label>Taak<input type="text" id="eTitle" maxlength="200" required></label>
   <label>Notitie<textarea id="eNotes" rows="3"></textarea></label>
   <div class="steps">
-   <span class="lab">Stapjes</span>
+   <span class="lab">Subtaken</span>
    <ul id="eSteps"></ul>
-   <div class="addstep"><input type="text" id="eStepNew" placeholder="Stapje toevoegen" aria-label="Stapje toevoegen" maxlength="120"><button class="btn ghost" type="button" id="eStepAdd">Toevoegen</button></div>
+   <div class="addstep"><input type="text" id="eStepNew" placeholder="Subtaak toevoegen" aria-label="Subtaak toevoegen" maxlength="120"><button class="btn ghost" type="button" id="eStepAdd">Toevoegen</button></div>
   </div>
   <div class="two">
    <label>Deadline<input type="date" id="eDue"></label>
