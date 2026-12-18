@@ -55,7 +55,11 @@ const delTask = id => store?.put('tasks', id, null);
 const saveList = l => store?.put('lists', l.id, l);
 const delListDoc = id => store?.put('lists', id, null);
 const saveStats = () => store?.put('meta', 'stats', S.stats);
-const addXp = n => { S.stats = { ...S.stats, xp: Math.max(0, (S.stats.xp || 0) + n) }; saveStats(); renderStats(); };
+const addXp = n => {
+  const d = today(), xd = { ...(S.stats.xpByDay || {}) };
+  xd[d] = Math.max(0, (xd[d] || 0) + n);
+  S.stats = { ...S.stats, xp: Math.max(0, (S.stats.xp || 0) + n), xpByDay: xd }; saveStats(); renderStats();
+};
 
 function checkReady() {
   if (!ready && got.t && got.l && got.s) ready = true;
@@ -129,7 +133,14 @@ function allLists() {
 const listName = id => allLists().find(l => l.id === id)?.name || 'Taken';
 const level = xp => { let L = 1; while (xp >= 50 * L * (L + 1)) L++; return L; };
 const lvlStart = L => 50 * (L - 1) * L;
-const titleFor = L => { const t = A().titles; return t[Math.min(L - 1, t.length - 1)]; };
+const titleFor = L => { const t = A().titles; return L <= t.length ? t[L - 1] : `${t[t.length - 1]} ${L - t.length + 1}`; };
+// Maandag van deze week, als 'jjjj-mm-dd'.
+function weekStart() { const n = new Date(); n.setHours(12); n.setDate(n.getDate() - (n.getDay() + 6) % 7); return n.toLocaleDateString('sv-SE'); }
+// XP waarmee het niveau berekend wordt: alles sinds 'opnieuw beginnen', of alleen deze week.
+function levelXp(st = S.stats) {
+  if (st.levelMode === 'week') { const m = weekStart(); return Object.entries(st.xpByDay || {}).reduce((s, [d, n]) => d >= m ? s + n : s, 0); }
+  return Math.max(0, (st.xp || 0) - (st.xpReset || 0));
+}
 // Reeks: één rustdag per week mag, dan loopt hij gewoon door.
 function streak() {
   const b = S.stats.byDay || {};
@@ -201,12 +212,14 @@ function showParseHint() {
 /* ---------- render ---------- */
 function render() { renderStats(); renderMeadow(); renderLists(); renderTasks(); }
 function renderStats() {
-  const st = S.stats, L = level(st.xp), a = lvlStart(L), b = lvlStart(L + 1);
+  const st = S.stats, x = levelXp(st), L = level(x), a = lvlStart(L), b = lvlStart(L + 1);
   $('#lvlName').textContent = titleFor(L);
   $('#lvlNum').textContent = 'Niveau ' + L;
-  $('#xpBar').style.width = ((st.xp - a) / (b - a) * 100) + '%';
-  $('#xpTxt').textContent = st.xp + ' XP';
-  $('#xpNext').textContent = `nog ${b - st.xp} XP tot niveau ${L + 1}`;
+  $('#xpBar').style.width = ((x - a) / (b - a) * 100) + '%';
+  $('#xpTxt').textContent = x + ' XP' + (st.levelMode === 'week' ? ' deze week' : '');
+  $('#xpNext').textContent = `nog ${b - x} XP tot niveau ${L + 1}`;
+  $('#lvlMode').value = st.levelMode === 'week' ? 'week' : 'all';
+  $('#lvlReset').hidden = st.levelMode === 'week';
   const n = todayCount(), g = st.goal || 5;
   $('#goalBar').style.width = Math.min(100, n / g * 100) + '%';
   $('#goalTxt').textContent = n >= g ? `Dagdoel gehaald: ${n} van ${g}` : `Dagdoel: ${n} van ${g}`;
@@ -324,22 +337,25 @@ function toggleDone(id, from) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
   const st = { ...S.stats, byDay: { ...S.stats.byDay } };
   if (!t.done) {
-    const d = today(), before = level(st.xp), hadGoal = (st.byDay[d] || 0) >= st.goal;
+    const d = today(), before = level(levelXp(st)), hadGoal = (st.byDay[d] || 0) >= st.goal;
     const xp = (XP[t.prio] || 10) + (t.due && t.due >= d ? 10 : 0);
     Object.assign(t, { done: true, doneAt: d, xp });
     st.xp += xp; st.total = (st.total || 0) + 1; st.byDay[d] = (st.byDay[d] || 0) + 1;
+    st.xpByDay = { ...(st.xpByDay || {}) }; st.xpByDay[d] = (st.xpByDay[d] || 0) + xp;
+    for (const k of Object.keys(st.xpByDay).sort().slice(0, -60)) delete st.xpByDay[k];
     const keys = Object.keys(st.byDay).sort();
     if (keys.length > 400) for (const k of keys.slice(0, keys.length - 400)) delete st.byDay[k];
     const goalNow = !hadGoal && st.byDay[d] >= st.goal;
     if (goalNow) st.goalDays = (st.goalDays || 0) + 1;
     S.stats = st;
     celebrate(from, xp, t.due && t.due >= d);
-    const L = level(st.xp);
+    const L = level(levelXp(st));
     if (L > before) setTimeout(() => banner(`Niveau ${L}!`, titleFor(L)), goalNow ? 3400 : 500);
     if (goalNow) setTimeout(() => { banner('Dagdoel gehaald!', A().say.goal); parade(); }, 400);
   } else {
     st.xp = Math.max(0, st.xp - (t.xp || 0)); st.total = Math.max(0, (st.total || 0) - 1);
     if (t.doneAt && st.byDay[t.doneAt]) st.byDay[t.doneAt]--;
+    if (t.doneAt && st.xpByDay?.[t.doneAt]) { st.xpByDay = { ...st.xpByDay }; st.xpByDay[t.doneAt] = Math.max(0, st.xpByDay[t.doneAt] - (t.xp || 0)); }
     Object.assign(t, { done: false, doneAt: null, xp: 0 }); S.stats = st;
   }
   saveTask(t); saveStats();
@@ -431,7 +447,8 @@ function feed(from) {
   if (!target) {
     // De wei is niet in beeld: het dier komt even onderin het scherm kijken.
     peek = document.createElement('div'); peek.className = 'peek cv';
-    peek.innerHTML = A().draw(Math.floor(Math.random() * 6), 'happy');
+    const have = Math.max(1, document.querySelectorAll('#meadow .cv').length);   // een dier dat je al hebt
+    peek.innerHTML = A().draw(Math.floor(Math.random() * have), 'happy');
     document.body.append(peek); target = peek;
   }
   const r = from?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
@@ -698,6 +715,17 @@ function onTaskClick(e) {
 $('#tasks').addEventListener('click', onTaskClick);
 $('#doneList').addEventListener('click', onTaskClick);
 $('#clearDone').addEventListener('click', clearDone);
+$('#lvlMode').addEventListener('change', e => {
+  if (!ready) return;
+  S.stats = { ...S.stats, levelMode: e.target.value === 'week' ? 'week' : 'all' }; saveStats(); renderStats();
+  toast(e.target.value === 'week' ? 'Je niveau begint elke maandag opnieuw' : 'Je niveau loopt door');
+});
+$('#lvlReset').addEventListener('click', () => {
+  if (!ready) return;
+  const old = S.stats.xpReset || 0;
+  S.stats = { ...S.stats, xpReset: S.stats.xp || 0 }; saveStats(); renderStats();
+  toast('Je niveau begint opnieuw bij 1', () => { S.stats = { ...S.stats, xpReset: old }; saveStats(); renderStats(); });
+});
 
 /* slepen */
 let dragId = null;

@@ -2,6 +2,8 @@
 
 Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sorteren zichzelf en je sleept ze van de ene lijst naar de andere. Rond je taken af, dan krijg je XP, niveaus en badges, en komen er blije dieren bij. Je kiest zelf je dier: cavia, olifant of schildpad.
 
+Er zijn 15 niveaus per dier; daarna tellen ze door (bijvoorbeeld "Cavialegende 2"). Onder de XP-balk kies je of je niveau doorloopt of elke maandag opnieuw begint. Met "Opnieuw beginnen" zet je je niveau terug naar 1.
+
 Daarnaast zijn er rustige hulpmiddelen om je taken bij te houden: snel invoeren in één regel, "Mijn dag", een focusmodus met timer, subtaken en e-mails uit Outlook opslaan als taak.
 
 ## Gratis gebruiken met GitHub

@@ -213,8 +213,10 @@ function merge(a, b) {
     if (sa && (!sb || (sa.u || 0) > (sb.u || 0))) newer = true;
     const byDay = { ...(sb?.byDay || {}) };
     for (const [d, n] of Object.entries(sa?.byDay || {})) byDay[d] = Math.max(n, byDay[d] || 0);
+    const xpByDay = { ...(sb?.xpByDay || {}) };
+    for (const [d, n] of Object.entries(sa?.xpByDay || {})) xpByDay[d] = Math.max(n, xpByDay[d] || 0);
     out.stats = {
-      ...base, byDay,
+      ...base, byDay, xpByDay,
       xp: Math.max(sa?.xp || 0, sb?.xp || 0),
       total: Math.max(sa?.total || 0, sb?.total || 0),
       goalDays: Math.max(sa?.goalDays || 0, sb?.goalDays || 0),

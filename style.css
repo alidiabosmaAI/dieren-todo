@@ -307,3 +307,4 @@ details.donebox summary{cursor:pointer;font-weight:800;padding:8px 4px;min-heigh
 .peek.away svg{animation:peekout .4s ease-in both}
 @keyframes peekin{from{transform:translateY(100%)}to{transform:translateY(8%)}}
 @keyframes peekout{from{transform:translateY(8%)}to{transform:translateY(110%)}}
+.lvlrow{margin-top:2px}.lvlrow .linkbtn{color:var(--muted);font-size:13px;min-height:36px;padding:4px}

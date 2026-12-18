@@ -115,7 +115,7 @@ export const ANIMALS = {
     key: 'cavia', name: 'Cavia', title: 'Cavia To Do',
     tagline: 'Rond je taken af en kijk hoe de wei volloopt.',
     colors: { band: 'light-dark(#ff8a1f,#b8560a)', band2: 'light-dark(#ffb25c,#8f430a)', ground: 'light-dark(#69b34c,#3f7a2c)' },
-    titles: ['Babycavia', 'Hooiknabbelaar', 'Wortelzoeker', 'Komkommerkenner', 'Paprikaprof', 'Popcornkampioen', 'Wiekmeester', 'Hooibaal-baas', 'Cavialegende'],
+    titles: ['Babycavia', 'Hooiknabbelaar', 'Wortelzoeker', 'Komkommerkenner', 'Paprikaprof', 'Popcornkampioen', 'Tunnelverkenner', 'Paardenbloemplukker', 'Wiekmeester', 'Knuffelkampioen', 'Hooibaal-baas', 'Weidewachter', 'Hooiheld', 'Caviacoach', 'Cavialegende'],
     draw: cavia, sound: wheek,
     treat: { name: 'een wortel', svg: WORTEL },
     say: {
@@ -130,7 +130,7 @@ export const ANIMALS = {
     key: 'olifant', name: 'Olifant', title: 'Olifant To Do',
     tagline: 'Rond je taken af en kijk hoe de kudde groeit.',
     colors: { band: 'light-dark(#2f8ed6,#174c7a)', band2: 'light-dark(#79c1f0,#1f6399)', ground: 'light-dark(#e0b45a,#8a6a2c)' },
-    titles: ['Babyolifant', 'Pinda-eter', 'Flapoor', 'Stapper', 'Kuddevriend', 'Slimme olifant', 'Kuddeleider', 'Savannekoning', 'Olifantenlegende'],
+    titles: ['Babyolifant', 'Pinda-eter', 'Flapoor', 'Stapper', 'Kuddevriend', 'Modderbader', 'Slimme olifant', 'Bananenplukker', 'Grote stapper', 'Savannewandelaar', 'Kuddeleider', 'Wijze olifant', 'Reuzenstapper', 'Savannekoning', 'Olifantenlegende'],
     draw: olifant, sound: olifantGeluid,
     treat: { name: 'een appel', svg: APPEL },
     say: {
@@ -145,7 +145,7 @@ export const ANIMALS = {
     key: 'schildpad', name: 'Schildpad', title: 'Schildpad To Do',
     tagline: 'Rond je taken af. Stap voor stap komen er schildpadden bij.',
     colors: { band: 'light-dark(#139a8f,#0c5e58)', band2: 'light-dark(#6fd3c6,#127a72)', ground: 'light-dark(#e6c88c,#86703f)' },
-    titles: ['Babyschildpad', 'Blaadjeseter', 'Rustige stapper', 'Schildpoetser', 'Zonnebader', 'Volhouder', 'Wijze schildpad', 'Eeuwenoude schildpad', 'Schildpadlegende'],
+    titles: ['Babyschildpad', 'Blaadjeseter', 'Rustige stapper', 'Schildpoetser', 'Zonnebader', 'Volhouder', 'Strandwandelaar', 'Golfjesrijder', 'Zeegrasproever', 'Rotsklimmer', 'Wijze schildpad', 'Oceaanzwemmer', 'Eeuwenoude schildpad', 'Zeekapitein', 'Schildpadlegende'],
     draw: schildpad, sound: schildpadGeluid,
     treat: { name: 'een aardbei', svg: AARDBEI },
     say: {
