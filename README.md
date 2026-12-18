@@ -11,7 +11,10 @@ De app staat gratis op GitHub Pages. Je taken komen in een **privé GitHub-repos
 ### Goed om te weten
 
 - De repository met taken is privé. Alleen wie de GitHub-sleutel heeft, kan erbij.
-- Iedereen die de sleutel heeft, kan in de repository op GitHub ook de taken van de anderen bekijken. In de app zelf zie je alleen je eigen taken. Geef de sleutel dus alleen aan mensen die je vertrouwt.
+- Iedereen kiest een eigen naam en wachtwoord. In de app kan niemand inloggen met de naam van een ander zonder dat wachtwoord.
+- Het wachtwoord zelf staat nergens. In het bestand staat alleen een code die ervan berekend is.
+- Wie de sleutel heeft, kan buiten de app om wel de bestanden van de anderen lezen, met technische kennis. Geef de sleutel dus alleen aan mensen die je vertrouwt.
+- Met de sleutel kan niemand inloggen op de website van GitHub of bij je andere repositories.
 - GitHub is van Microsoft en bewaart de bestanden in de VS.
 - GitHub bewaart elke oude versie van je takenbestand. Gaat er iets mis, dan kun je altijd terug.
 - Sla je e-mails van je werk op? Controleer dan of je werkgever dat toestaat. Je kunt ook alleen het onderwerp en de afzender bewaren.
@@ -47,8 +50,11 @@ Bewaar de sleutel op een veilige plek, bijvoorbeeld in je wachtwoordbeheerder. D
 2. Open de app vanaf je beginscherm.
 3. Vul in:
    - **Je naam**, bijvoorbeeld `ali`. Iedereen kiest een eigen naam.
+   - **Wachtwoord:** kies zelf een wachtwoord van minstens 4 tekens.
    - **GitHub-sleutel:** de sleutel uit stap 3.
-4. Gebruik je een naam voor het eerst, dan vraagt de app of dat klopt. Tik nog een keer op de knop om te beginnen.
+4. Gebruik je een naam voor het eerst, dan vraagt de app of dat klopt. Typ je wachtwoord nog een keer en tik op de knop om te beginnen.
+
+**Wachtwoord vergeten?** Open in `dieren-todo-data` het bestand `data/<naam>.json` en klik op het potlood. Haal het stuk `"pw": { ... }` weg en klik op **Commit changes**. Bij de volgende keer inloggen wordt het wachtwoord dat je dan typt je nieuwe wachtwoord.
 
 Op elk apparaat log je één keer in met dezelfde naam. Daarna onthoudt het apparaat dat. Wijzigingen worden binnen ongeveer een halve minuut op je andere apparaten zichtbaar, en meteen als je de app opent.
 
@@ -57,7 +63,7 @@ Op elk apparaat log je één keer in met dezelfde naam. Daarna onthoudt het appa
 Zoveel mensen als je wilt kunnen de app gebruiken:
 1. Stuur ze de link naar de app.
 2. Geef ze de GitHub-sleutel. Doe dat persoonlijk, niet via een openbaar kanaal.
-3. Ze kiezen een **eigen naam** en krijgen zo een eigen takenlijst.
+3. Ze kiezen een **eigen naam en wachtwoord** en krijgen zo een eigen takenlijst.
 
 Ze hebben zelf geen GitHub-account nodig. In de repository `dieren-todo-data` zie je in de map `data` voor iedere persoon een bestand.
 

@@ -184,7 +184,19 @@ function unb64(s) {
   for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
   return a;
 }
-const emptyDoc = () => ({ tasks: {}, lists: {}, stats: null, del: {} });
+const emptyDoc = () => ({ tasks: {}, lists: {}, stats: null, del: {}, pw: null });
+
+// Wachtwoord per naam: alleen een hash staat in het bestand, nooit het wachtwoord zelf.
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hashPw(password, salt, iter = 150000) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: iter }, key, 256);
+  return hex(bits);
+}
+async function makePw(password) {
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16))), iter = 150000;
+  return { salt, iter, hash: await hashPw(password, salt, iter), u: Date.now() };
+}
 
 // Voeg twee versies samen: per taak wint de nieuwste wijziging.
 // Geeft ook terug of de eerste versie iets nieuwers had dan de tweede.
@@ -220,6 +232,9 @@ function merge(a, b) {
       goalDays: Math.max(sa?.goalDays || 0, sb?.goalDays || 0),
     };
   }
+  const pa = a.pw, pb = b.pw;
+  out.pw = !pb || (pa && (pa.u || 0) > (pb.u || 0)) ? (pa || null) : pb;
+  if (pa && (!pb || (pa.u || 0) > (pb.u || 0))) newer = true;
   // Verwijderde items na 90 dagen vergeten.
   const old = Date.now() - 90 * 864e5;
   for (const [id, u] of Object.entries(out.del)) if (u < old) delete out.del[id];
@@ -357,6 +372,8 @@ function githubStore(h) {
       const fail = (msg, code) => { cfg = null; throw Object.assign(new Error(msg), { userMsg: msg, code }); };
       if (!name) fail('Vul je naam in.');
       if (!token) fail('Vul de GitHub-sleutel in.');
+      const password = String(f.password || '');
+      if (password.length < 4) fail('Vul je wachtwoord in (minstens 4 tekens).');
       const c = { name, repo, token };
       cfg = c;
       const rr = await api(`/repos/${repo}`);
@@ -365,10 +382,12 @@ function githubStore(h) {
       if (rr.status === 403) fail(`De sleutel mag ${repo} niet openen (fout 403). Kijk bij de sleutel naar "Repository access" en "Contents".`);
       if (!rr.ok) fail('GitHub reageert niet. Probeer het later opnieuw.');
       const fr = await api(`/repos/${repo}/contents/data/${name}.json`);
+      let newPw = null;
       doc = emptyDoc(); sha = null; etag = null; dirty = false;
       if (fr.status === 404) {
         // Nieuwe naam: eerst laten bevestigen, zodat een tikfout geen nieuwe lijst maakt.
-        if (!f.confirmNew) fail(`Er is nog niemand met de naam "${name}". Klopt dat? Tik nog een keer op de knop om te beginnen.`, 'NEW');
+        if (!f.confirmNew) fail(`Er is nog niemand met de naam "${name}". Klopt dat? Typ je wachtwoord nog een keer en tik op de knop om te beginnen.`, 'NEW');
+        if (f.password2 !== password) fail('De twee wachtwoorden zijn niet hetzelfde. Probeer het opnieuw.', 'NEW');
         // Taken die al in deze browser stonden, gaan mee.
         try {
           const j = JSON.parse(localStorage.getItem('dierenTodo.v1') || 'null');
@@ -377,7 +396,16 @@ function githubStore(h) {
           for (const l of j?.lists || []) doc.lists[l.id] = { ...l, u: now };
           if (j?.stats) doc.stats = { ...j.stats, u: now };
         } catch (e) { /* niets mee te nemen */ }
+        doc.pw = await makePw(password);
         dirty = true;
+      } else if (fr.ok) {
+        let pw = null;
+        try { pw = JSON.parse(dec8.decode(unb64((await fr.json()).content))).pw; } catch (e) { /* oud bestand */ }
+        if (pw?.hash) {
+          if (await hashPw(password, pw.salt, pw.iter) !== pw.hash) fail('Het wachtwoord klopt niet.');
+        } else {
+          newPw = await makePw(password);   // nog geen wachtwoord: dit wordt het
+        }
       } else if (fr.status === 403) {
         fail(`De sleutel mag de bestanden in ${repo} niet lezen (fout 403). Zet bij de sleutel "Contents" op "Read and write".`);
       } else if (!fr.ok) {
@@ -385,6 +413,7 @@ function githubStore(h) {
       }
       try { localStorage.setItem(GH_KEY, JSON.stringify({ cfg: c })); localStorage.removeItem(GH_CACHE); } catch (e) { /* geen opslag */ }
       await begin(c);
+      if (newPw) { doc.pw = newPw; dirty = true; }
       if (dirty) await save();
     },
     async signOut() {

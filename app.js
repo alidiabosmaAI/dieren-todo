@@ -69,11 +69,12 @@ function syncText(state) {
     : 'Je taken worden bewaard op je eigen server en zijn op al je apparaten te zien.';
 }
 let confirmNew = false;
+function resetNew() { confirmNew = false; $('#loginBtn').textContent = 'Inloggen'; $('#ghPass2Fld').hidden = true; $('#ghPass2').value = ''; }
 function showLogin() {
   const gh = store?.mode === 'github';
   $('#ghFields').hidden = !gh; $('#pbFields').hidden = gh;
   $('#localBtn').hidden = !gh;
-  confirmNew = false; $('#loginBtn').textContent = 'Inloggen';
+  resetNew();
   if (gh && !$('#ghRepo').value) $('#ghRepo').value = store.defaults?.repo || '';
   $('#login').hidden = false;
   setTimeout(() => (gh ? $('#ghName') : $('#loginEmail')).focus());
@@ -581,21 +582,21 @@ $('#loginForm').addEventListener('submit', async e => {
   $('#loginErr').hidden = true; $('#loginBtn').disabled = true;
   try {
     if (store?.mode === 'github') {
-      await store.signIn({ name: $('#ghName').value, token: $('#ghToken').value, repo: $('#ghRepo').value, confirmNew });
-      $('#ghToken').value = ''; confirmNew = false; $('#loginBtn').textContent = 'Inloggen';
+      await store.signIn({ name: $('#ghName').value, password: $('#ghPass').value, password2: $('#ghPass2').value, token: $('#ghToken').value, repo: $('#ghRepo').value, confirmNew });
+      $('#ghToken').value = ''; $('#ghPass').value = ''; resetNew();
     } else {
       await store?.signIn($('#loginEmail').value.trim(), $('#loginPass').value); $('#loginPass').value = '';
     }
   } catch (err) {
     console.error(err);
-    if (err?.code === 'NEW') { confirmNew = true; $('#loginBtn').textContent = 'Ja, begin met deze naam'; }
+    if (err?.code === 'NEW') { confirmNew = true; $('#loginBtn').textContent = 'Ja, begin met deze naam'; $('#ghPass2Fld').hidden = false; $('#ghPass2').value = ''; setTimeout(() => $('#ghPass2').focus()); }
     $('#loginErr').textContent = err?.userMsg || (err?.status === 400 ? 'E-mailadres of wachtwoord klopt niet.' : err?.status === 429 ? 'Te veel pogingen. Wacht even en probeer het opnieuw.' : 'Inloggen lukte niet. Controleer je internet.');
     $('#loginErr').hidden = false;
   } finally { $('#loginBtn').disabled = false; }
 });
 $('#logoutBtn').addEventListener('click', () => store?.signOut());
 $('#localBtn').addEventListener('click', () => chooseLocal(true));
-$('#ghName').addEventListener('input', () => { confirmNew = false; $('#loginBtn').textContent = 'Inloggen'; $('#loginErr').hidden = true; });
+$('#ghName').addEventListener('input', () => { resetNew(); $('#loginErr').hidden = true; });
 $('#linkBtn').addEventListener('click', () => chooseLocal(false));
 
 function onTaskClick(e) {
