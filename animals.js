@@ -139,7 +139,7 @@ function panda(i, mood) {
   <ellipse cx="114" cy="41.5" rx="3.2" ry="2.3" fill="${k}"/>
   ${mouth}
   <circle cx="96" cy="46" r="3.6" fill="#ff8fab" opacity="${mood === 'sleep' ? 0 : .5}"/>
-  ${i % PANDAS.length === 1 ? '<g transform="translate(104 14)"><circle cx="0" cy="-4" r="3" fill="#ffb3c9"/><circle cx="4" cy="0" r="3" fill="#ffb3c9"/><circle cx="0" cy="4" r="3" fill="#ffb3c9"/><circle cx="-4" cy="0" r="3" fill="#ffb3c9"/><circle r="2.4" fill="#ffd23f"/></g>' : ''}
+  ${i % PANDAS.length === 1 ? '<g transform="translate(104 14)"><circle cx="0" cy="-4" r="3" fill="#ffb3c9"/><circle cx="4" cy="0" r="3" fill="#ffb3c9"/><circle cx="0" cy="4" r="3" fill="#ffb3c9"/><circle cx="-4" cy="0" r="3" fill="#ffb3c9"/><circle r="2.4" fill="#ffd23f"/></g><g transform="translate(84 55) rotate(-10)"><path d="M0 0L-9-6Q-11 0-9 6z" fill="#ff5c93"/><path d="M0 0L9-6Q11 0 9 6z" fill="#ff5c93"/><path d="M-7-3.5q-1 3.5 0 7M7-3.5q1 3.5 0 7" stroke="#d63a72" stroke-width="1" fill="none" opacity=".7"/><circle r="2.8" fill="#e8407c"/></g>' : ''}
   ${extra}</svg>`;
 }
 const pandaGeluid = ac => chime(ac, [330, 392, 494], 'sine', .3);
