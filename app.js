@@ -1,5 +1,5 @@
-import { ANIMALS } from './animals.js?v=202612182128';
-import { createStore, chooseLocal } from './store.js?v=202612182128';
+import { ANIMALS } from './animals.js?v=202612182130';
+import { createStore, chooseLocal } from './store.js?v=202612182130';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -263,7 +263,7 @@ function renderStats() {
   $('#nToday').textContent = todayCount(); $('#nStreak').textContent = sk; $('#nTotal').textContent = st.total || 0;
   $('#soundBtn').textContent = st.sound === false ? 'Geluid uit' : 'Geluid aan';
   $('#soundBtn').setAttribute('aria-pressed', String(st.sound !== false));
-  $('#calmBtn').textContent = st.calm ? 'Rustige weergave aan' : 'Rustige weergave uit';
+  $('#calmBtn').textContent = st.calm ? 'Rustige wei aan' : 'Rustige wei uit';
   $('#calmBtn').setAttribute('aria-pressed', String(!!st.calm));
   const tot = st.total || 0;
   const B = [['Eerste taak', tot >= 1], ['10 taken', tot >= 10], ['50 taken', tot >= 50], ['100 taken', tot >= 100], ['3 dagen op rij', sk >= 3], ['Week vol', sk >= 7], ['Dagdoel gehaald', (st.goalDays || 0) >= 1], ['Niveau 5', L >= 5]];
@@ -452,12 +452,11 @@ function addSubInline(li, t) {
 /* ---------- feest ---------- */
 let ac = null;
 function playSound() {
-  if (S.stats.sound === false || S.stats.calm) return;
+  if (S.stats.sound === false) return;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); A().sound(ac); } catch (e) { /* geen geluid */ }
 }
 function celebrate(from, xp, bonus, newFriend = -1) {
   playSound();
-  if (S.stats.calm) { toast(`+${xp} XP`); return; }
   const r = from?.getBoundingClientRect();
   const x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top : innerHeight / 2;
   const p = document.createElement('div'); p.className = 'fly xp'; p.style.left = (x + 36) + 'px'; p.style.top = (y - 10) + 'px'; p.textContent = `+${xp} XP${bonus ? ' op tijd!' : ''}`;
@@ -471,7 +470,7 @@ function celebrate(from, xp, bonus, newFriend = -1) {
 }
 // Subtaak af: het dier krijgt een snoepje (wortel, appel of aardbei).
 function snackSound() {
-  if (S.stats.sound === false || S.stats.calm) return;
+  if (S.stats.sound === false) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const t0 = ac.currentTime;
@@ -487,7 +486,7 @@ let fedTurn = +(localStorage.getItem('dierenTodo.fed') || -1);
 function feed(from) {
   snackSound();
   const tr = A().treat;
-  if (S.stats.calm || !tr) { toast(`+${STEP_XP} XP`); return; }
+  if (!tr) { toast(`+${STEP_XP} XP`); return; }
   const visible = c => { const b = c.getBoundingClientRect(); return b.bottom > 40 && b.top < innerHeight - 40; };
   // De dieren krijgen om de beurt een snack: steeds het volgende dier in de wei.
   const herd = [...document.querySelectorAll('#meadow .cv')];
@@ -549,12 +548,10 @@ function crumbs(x, y, color) {
   }
 }
 function banner(t, s) {
-  if (S.stats.calm) return;
   const b = document.createElement('div'); b.className = 'banner'; b.innerHTML = `${esc(t)}<small>${esc(s)}</small>`;
   document.body.append(b); setTimeout(() => b.remove(), 3300);
 }
 function parade() {
-  if (S.stats.calm) return;
   const w = document.createElement('div'); w.className = 'parade';
   w.innerHTML = Array.from({ length: 7 }, (_, i) => `<div class="cv" style="animation-delay:${i * .28}s;bottom:${8 + (i % 3) * 14}px">${A().draw(i, 'party')}</div>`).join('');
   document.body.append(w); setTimeout(() => w.remove(), 8500);

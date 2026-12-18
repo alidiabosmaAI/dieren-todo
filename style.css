@@ -229,8 +229,8 @@ details.donebox summary{cursor:pointer;font-weight:800;padding:8px 4px;min-heigh
 .timer span{font-weight:700;color:var(--muted)}
 
 /* rustige weergave */
-.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
-.calm .parade,.calm .fly,.calm .banner{display:none}
+/* Rustige wei: de dieren staan stil, maar voeren, nieuwe vriendjes en feest blijven. */
+html.calm .meadow .cv:not(.munch):not(.pop),html.calm .meadow .cv svg,html.calm .meadow .cv svg *{animation:none!important}
 .sheet form{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .parse:empty{min-height:0;margin:0}
 .login .fields{display:grid;gap:12px;width:100%}

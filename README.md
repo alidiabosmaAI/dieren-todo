@@ -107,7 +107,7 @@ Voorbeeld: `mail Jan over rooster morgen !1 15m`
 - **Snelle klusjes:** kies bij sorteren "Alleen snelle klusjes" voor taken van 15 minuten of minder.
 - **Uitgelopen taken** worden niet rood. Je krijgt een rustige melding met één knop om ze naar vandaag of morgen te zetten.
 - **Rustdag:** één dag per week overslaan mag. Je reeks loopt dan gewoon door.
-- **Rustige weergave:** onderaan zet je bewegingen en geluid uit.
+- **Rustige wei:** onderaan zet je het steeds bewegen van de dieren uit. Voeren, nieuwe dieren en feest zie je nog wel. Geluid zet je apart uit.
 
 ### E-mail als taak opslaan (Outlook)
 Tik op **E-mail plakken** en plak de e-mail. De app haalt het onderwerp en de afzender eruit.
