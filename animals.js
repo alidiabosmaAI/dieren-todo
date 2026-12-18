@@ -110,7 +110,7 @@ const schildpadGeluid = ac => chime(ac, [440, 660], 'triangle', .25);
 
 
 /* ---------- panda ---------- */
-const PANDAS = [['#1f1f22', '#fbfaf6'], ['#e58fb0', '#fff3f7'], ['#4a4f5a', '#ffffff'], ['#1f1f22', '#ffe3ec'], ['#2f3d5c', '#ffffff'], ['#2a2730', '#fff6e0']];
+const PANDAS = [['#1f1f22', '#ffffff'], ['#e58fb0', '#ffffff'], ['#3a3d45', '#ffffff'], ['#1f1f22', '#ffffff'], ['#5b6170', '#ffffff'], ['#2a2730', '#ffffff']];
 let clipNo = 0;
 function pandaEye(mood, x, y) {
   if (mood === 'sleep') return `<path d="M${x - 4} ${y + 1}q4 3 8 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
