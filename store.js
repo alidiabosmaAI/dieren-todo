@@ -3,7 +3,7 @@
 // - Eigen PocketBase-server (als config.js een server noemt).
 // - Alleen in deze browser.
 
-import { server, dataRepo, githubApi } from './config.js?v=202612182131';
+import { server, dataRepo, githubApi } from './config.js?v=202612182133';
 
 const copy = o => JSON.parse(JSON.stringify(o ?? null));
 const MODE_KEY = 'dierenTodo.mode';
