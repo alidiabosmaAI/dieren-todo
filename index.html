@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=202612182122">
+<link rel="stylesheet" href="style.css?v=202612182128">
 </head>
 <body>
 <section class="login" id="login" hidden>
@@ -50,7 +50,7 @@
   <section class="stats" aria-label="Voortgang">
    <div class="lvl"><h2 id="lvlName"></h2><span id="lvlNum">Niveau 1</span></div>
    <div><div class="bar" title="XP naar volgend niveau"><i id="xpBar" style="width:0"></i></div><div class="row"><span id="xpTxt">0 XP</span><span id="xpNext"></span></div><div class="row lvlrow"><span class="mini"><label for="lvlMode">Niveau</label><select id="lvlMode"><option value="all">loopt door</option><option value="week">elke week opnieuw</option></select></span><button type="button" class="linkbtn" id="lvlReset">Opnieuw beginnen</button></div></div>
-   <div><div class="bar goal"><i id="goalBar" style="width:0"></i></div><div class="row"><span id="goalTxt">Dagdoel</span><span class="mini"><label for="goalSel">Doel per dag</label><select id="goalSel"><option>1</option><option>3</option><option selected>5</option><option>8</option><option>10</option><option>15</option></select></span></div></div>
+   <div><div class="bar goal"><i id="goalBar" style="width:0"></i></div><div class="row"><span id="goalTxt">Dagdoel</span><button type="button" class="linkbtn" id="newRound" hidden>Nieuwe ronde</button><span class="mini"><label for="goalSel">Doel per dag</label><select id="goalSel"><option>1</option><option>3</option><option selected>5</option><option>8</option><option>10</option><option>15</option></select></span></div></div>
    <div class="nums"><div><b id="nToday">0</b>vandaag</div><div title="Eén rustdag per week mag, dan loopt je reeks gewoon door."><b id="nStreak">0</b>dagen op rij</div><div><b id="nTotal">0</b>totaal</div></div>
    <div class="badges" id="badges"></div>
   </section>
@@ -181,6 +181,6 @@
 
 <div id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button" hidden>Ongedaan maken</button></div>
 
-<script type="module" src="app.js?v=202612182122"></script>
+<script type="module" src="app.js?v=202612182128"></script>
 </body>
 </html>

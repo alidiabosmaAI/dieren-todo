@@ -1,5 +1,5 @@
-import { ANIMALS } from './animals.js?v=202612182122';
-import { createStore, chooseLocal } from './store.js?v=202612182122';
+import { ANIMALS } from './animals.js?v=202612182128';
+import { createStore, chooseLocal } from './store.js?v=202612182128';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -171,6 +171,12 @@ function streak() {
   return n;
 }
 const todayCount = () => (S.stats.byDay || {})[today()] || 0;
+// Taken in de huidige ronde: na "Nieuwe ronde" begint de teller van de wei weer bij 0.
+const roundBase = (st = S.stats) => st.roundDay === today() ? (st.roundBase || 0) : 0;
+const roundNo = (st = S.stats) => st.roundDay === today() ? (st.roundNo || 1) : 1;
+const roundCount = (st = S.stats) => Math.max(0, ((st.byDay || {})[today()] || 0) - roundBase(st));
+// Aantal dieren: 1 bij de start, 6 als het dagdoel gehaald is. Daartussen gelijk verdeeld.
+const herdSize = (n, g) => 1 + Math.min(5, Math.floor(5 * n / Math.max(1, g)));
 const isPicked = t => t.myDay === today();
 const isLate = t => !t.done && t.due && t.due < today();
 function inView(t) {
@@ -247,12 +253,14 @@ function renderStats() {
   $('#xpNext').textContent = `nog ${b - x} XP tot niveau ${L + 1}`;
   $('#lvlMode').value = st.levelMode === 'week' ? 'week' : 'all';
   $('#lvlReset').hidden = st.levelMode === 'week';
-  const n = todayCount(), g = st.goal || 5;
+  const n = roundCount(st), g = st.goal || 5, rn = roundNo(st);
   $('#goalBar').style.width = Math.min(100, n / g * 100) + '%';
-  $('#goalTxt').textContent = n >= g ? `Dagdoel gehaald: ${n} van ${g}` : `Dagdoel: ${n} van ${g}`;
+  $('#goalTxt').textContent = (rn > 1 ? `Ronde ${rn} · ` : '') + (n >= g ? `Dagdoel gehaald: ${n} van ${g}` : `Dagdoel: ${n} van ${g}`);
+  $('#newRound').classList.toggle('ready', n >= g);
+  $('#newRound').hidden = n === 0;
   $('#goalSel').value = String(g);
   const sk = streak();
-  $('#nToday').textContent = n; $('#nStreak').textContent = sk; $('#nTotal').textContent = st.total || 0;
+  $('#nToday').textContent = todayCount(); $('#nStreak').textContent = sk; $('#nTotal').textContent = st.total || 0;
   $('#soundBtn').textContent = st.sound === false ? 'Geluid uit' : 'Geluid aan';
   $('#soundBtn').setAttribute('aria-pressed', String(st.sound !== false));
   $('#calmBtn').textContent = st.calm ? 'Rustige weergave aan' : 'Rustige weergave uit';
@@ -261,12 +269,12 @@ function renderStats() {
   const B = [['Eerste taak', tot >= 1], ['10 taken', tot >= 10], ['50 taken', tot >= 50], ['100 taken', tot >= 100], ['3 dagen op rij', sk >= 3], ['Week vol', sk >= 7], ['Dagdoel gehaald', (st.goalDays || 0) >= 1], ['Niveau 5', L >= 5]];
   $('#badges').innerHTML = B.map(([t, ok]) => `<span class="badge${ok ? ' ok' : ''}" title="${ok ? 'Behaald' : 'Nog niet behaald'}">${t}</span>`).join('');
 }
-function moodOf() { const n = todayCount(), g = S.stats.goal || 5; return n === 0 ? 'sleep' : n >= g ? 'party' : n >= g / 2 ? 'happy' : 'ok'; }
+function moodOf() { const n = roundCount(), g = S.stats.goal || 5; return n === 0 ? 'sleep' : n >= g ? 'party' : n >= g / 2 ? 'happy' : 'ok'; }
 function renderMeadow() {
   if (!ready) return;
-  const n = todayCount(), g = S.stats.goal || 5, m = moodOf(), count = 1 + Math.min(5, n), say = A().say;
+  const n = roundCount(), g = S.stats.goal || 5, m = moodOf(), count = herdSize(n, g), say = A().say;
   const left = Math.max(0, g - n);
-  $('#bubble').textContent = m === 'sleep' ? say.sleep : m === 'party' ? say.party(count) : m === 'happy' ? say.happy(left) : say.ok(left);
+  $('#bubble').textContent = m === 'sleep' ? (roundNo() > 1 ? say.again : say.sleep) : m === 'party' ? say.party(count) + ' Zin in meer? Start een nieuwe ronde.' : m === 'happy' ? say.happy(left) : say.ok(left);
   const key = animal + m + count;
   if (key === lastMeadow) return;
   lastMeadow = key;
@@ -369,7 +377,7 @@ function toggleDone(id, from) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
   const st = { ...S.stats, byDay: { ...S.stats.byDay } };
   if (!t.done) {
-    const d = today(), before = level(levelXp(st)), hadGoal = (st.byDay[d] || 0) >= st.goal;
+    const d = today(), before = level(levelXp(st)), hadGoal = roundCount(st) >= st.goal, herdBefore = herdSize(roundCount(st), st.goal);
     const xp = (XP[t.prio] || 10) + (t.due && t.due >= d ? 10 : 0);
     Object.assign(t, { done: true, doneAt: d, xp });
     st.xp += xp; st.total = (st.total || 0) + 1; st.byDay[d] = (st.byDay[d] || 0) + 1;
@@ -377,10 +385,11 @@ function toggleDone(id, from) {
     for (const k of Object.keys(st.xpByDay).sort().slice(0, -60)) delete st.xpByDay[k];
     const keys = Object.keys(st.byDay).sort();
     if (keys.length > 400) for (const k of keys.slice(0, keys.length - 400)) delete st.byDay[k];
-    const goalNow = !hadGoal && st.byDay[d] >= st.goal;
+    const goalNow = !hadGoal && roundCount(st) >= st.goal;
+    const newFriend = herdSize(roundCount(st), st.goal) > herdBefore ? herdSize(roundCount(st), st.goal) - 1 : -1;
     if (goalNow) st.goalDays = (st.goalDays || 0) + 1;
     S.stats = st;
-    celebrate(from, xp, t.due && t.due >= d);
+    celebrate(from, xp, t.due && t.due >= d, newFriend);
     const L = level(levelXp(st));
     if (L > before) setTimeout(() => banner(`Niveau ${L}!`, titleFor(L)), goalNow ? 3400 : 500);
     if (goalNow) setTimeout(() => { banner('Dagdoel gehaald!', A().say.goal); parade(); }, 400);
@@ -446,14 +455,18 @@ function playSound() {
   if (S.stats.sound === false || S.stats.calm) return;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); A().sound(ac); } catch (e) { /* geen geluid */ }
 }
-function celebrate(from, xp, bonus) {
+function celebrate(from, xp, bonus, newFriend = -1) {
   playSound();
   if (S.stats.calm) { toast(`+${xp} XP`); return; }
   const r = from?.getBoundingClientRect();
   const x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top : innerHeight / 2;
-  const c = document.createElement('div'); c.className = 'fly cv'; c.style.left = x + 'px'; c.style.top = (y - 30) + 'px'; c.innerHTML = A().draw(Math.floor(Math.random() * 6), 'party');
   const p = document.createElement('div'); p.className = 'fly xp'; p.style.left = (x + 36) + 'px'; p.style.top = (y - 10) + 'px'; p.textContent = `+${xp} XP${bonus ? ' op tijd!' : ''}`;
-  document.body.append(c, p); setTimeout(() => { c.remove(); p.remove(); }, 1900);
+  document.body.append(p); setTimeout(() => p.remove(), 1900);
+  if (newFriend >= 0) {
+    // Er komt een nieuw dier bij in de wei.
+    const c = document.createElement('div'); c.className = 'fly cv'; c.style.left = x + 'px'; c.style.top = (y - 30) + 'px'; c.innerHTML = A().draw(newFriend, 'party');
+    document.body.append(c); setTimeout(() => c.remove(), 1900);
+  }
   setTimeout(() => { const m = $('#meadow .cv'); if (m) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }, 350);
 }
 // Subtaak af: het dier krijgt een snoepje (wortel, appel of aardbei).
@@ -793,6 +806,13 @@ $('#nudge').addEventListener('click', e => {
   const late = S.tasks.filter(t => isLate(t) && inView(t));
   for (const t of late) { if (b.dataset.late === 'today') t.due = today(); else toTomorrow(t); saveTask(t); }
   render(); toast(b.dataset.late === 'today' ? 'Staan op vandaag' : 'Staan op morgen');
+});
+$('#newRound').addEventListener('click', () => {
+  if (!ready) return;
+  const old = { roundDay: S.stats.roundDay, roundBase: S.stats.roundBase, roundNo: S.stats.roundNo };
+  S.stats = { ...S.stats, roundDay: today(), roundBase: todayCount(), roundNo: roundNo() + 1 };
+  saveStats(); lastMeadow = ''; render();
+  toast(`Ronde ${roundNo()} begint`, () => { S.stats = { ...S.stats, ...old }; saveStats(); lastMeadow = ''; render(); });
 });
 $('#goalSel').addEventListener('change', e => { if (!ready) return; S.stats = { ...S.stats, goal: +e.target.value }; saveStats(); lastMeadow = ''; render(); });
 $('#soundBtn').addEventListener('click', () => { if (!ready) return; S.stats = { ...S.stats, sound: S.stats.sound === false }; saveStats(); renderStats(); playSound(); });

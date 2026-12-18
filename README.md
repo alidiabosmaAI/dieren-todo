@@ -4,6 +4,8 @@ Een takenlijst met eigen lijsten, deadlines en prioriteiten (1 tot 4). Taken sor
 
 Er zijn 15 niveaus per dier; daarna tellen ze door (bijvoorbeeld "Cavialegende 2"). Onder de XP-balk kies je of je niveau doorloopt of elke maandag opnieuw begint. Met "Opnieuw beginnen" zet je je niveau terug naar 1.
 
+Hoeveel dieren er in de wei staan, hangt af van je dagdoel: bij de start is er 1, en als je je dagdoel haalt zijn het er 6. Met een doel van 15 komt er dus elke 3 taken een dier bij. Met "Nieuwe ronde" (onder de balk van het dagdoel) begint de wei weer met 1 dier en kun je je dagdoel nog een keer halen.
+
 Daarnaast zijn er rustige hulpmiddelen om je taken bij te houden: snel invoeren in één regel, "Mijn dag", een focusmodus met timer, subtaken en e-mails uit Outlook opslaan als taak.
 
 ## Gratis gebruiken met GitHub

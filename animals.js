@@ -123,7 +123,8 @@ export const ANIMALS = {
     treat: { name: 'een wortel', svg: WORTEL, crumb: '#f28a1e' }, mouth: [.9, .64],
     say: {
       sleep: 'Zzz… maak me wakker door een taak af te ronden.',
-      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een vriendje mee.`,
+      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Onderweg komen er vriendjes bij.`,
+      again: 'Nieuwe ronde! Rond een taak af en de wei loopt weer vol.',
       happy: left => `Wiek wiek! Nog ${left} voor je dagdoel.`,
       party: n => `Dagdoel gehaald! Popcornfeest voor ${n} cavia's.`,
       goal: "De cavia's vieren feest",
@@ -138,7 +139,8 @@ export const ANIMALS = {
     treat: { name: 'een appel', svg: APPEL, crumb: '#fff3d6' }, mouth: [.9, .86],
     say: {
       sleep: 'Zzz… maak me wakker door een taak af te ronden.',
-      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een olifant mee.`,
+      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Onderweg komen er olifanten bij.`,
+      again: 'Nieuwe ronde! Rond een taak af en de kudde groeit weer.',
       happy: left => `Wat goed! Nog ${left} voor je dagdoel.`,
       party: n => `Dagdoel gehaald! ${n} olifanten maken een vreugdedansje.`,
       goal: 'De kudde viert feest',
@@ -153,7 +155,8 @@ export const ANIMALS = {
     treat: { name: 'een aardbei', svg: AARDBEI, crumb: '#e8364a' }, mouth: [.93, .67],
     say: {
       sleep: 'Zzz… ik zit nog in mijn schild. Rond een taak af om me wakker te maken.',
-      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Elke taak brengt een schildpad mee.`,
+      ok: left => `Goed bezig. Nog ${left} voor je dagdoel. Onderweg komen er schildpadden bij.`,
+      again: 'Nieuwe ronde! Rond een taak af en het strand loopt weer vol.',
       happy: left => `Stap voor stap! Nog ${left} voor je dagdoel.`,
       party: n => `Dagdoel gehaald! ${n} schildpadden vieren feest.`,
       goal: 'De schildpadden vieren feest',
