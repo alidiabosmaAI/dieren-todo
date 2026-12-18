@@ -80,7 +80,8 @@ Op het inlogscherm kun je kiezen voor **Eerst proberen zonder koppeling**. Je ta
 - Taken sorteren zichzelf op prioriteit en daarna op deadline.
 - Tik op het cijfer rechts om de prioriteit snel te veranderen.
 - Tik op een taak voor een notitie, subtaken, deadline, prioriteit en tijdsduur.
-- Geef een lijst een andere naam met het potlood naast de titel, en een eigen kleur met het rondje ervoor. Dat geldt ook voor de eerste lijst "Losse taken".
+- Geef een lijst een andere naam met het potlood naast de titel, en een eigen kleur met de knop Kleur (28 kleuren of een eigen kleur).
+- Verander de volgorde van de lijsten door ze te slepen. Op de telefoon houd je een lijst even vast, schuif je ze en tik je op Klaar. Dat geldt ook voor de eerste lijst "Losse taken".
 - Sneltoetsen bij het invoeren: `/privé` zet de taak in de lijst Privé, en `Kerstkaarten: oma; opa; buren` maakt een taak met drie subtaken.
 - Afgeronde taken verwijder je met de prullenbak, of allemaal tegelijk met de knop boven de lijst "Afgerond".
 

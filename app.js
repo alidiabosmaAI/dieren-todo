@@ -1,5 +1,5 @@
-import { ANIMALS } from './animals.js?v=202612182115';
-import { createStore, chooseLocal } from './store.js?v=202612182115';
+import { ANIMALS } from './animals.js?v=202612182122';
+import { createStore, chooseLocal } from './store.js?v=202612182122';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -127,12 +127,16 @@ async function boot() {
 
 /* ---------- afgeleide gegevens ---------- */
 const INBOX_NAME = 'Losse taken';
-const LIST_COLORS = ['#e8590c', '#e03131', '#d6336c', '#9c36b5', '#4263eb', '#1c7ed6', '#0ca678', '#5c940d', '#f08c00', '#868e96'];
+const LIST_COLORS = ['#e03131', '#f03e3e', '#c2255c', '#e64980', '#f783ac', '#ae3ec9', '#9c36b5', '#7048e8', '#5f3dc4', '#4263eb',
+  '#1c7ed6', '#339af0', '#1098ad', '#22b8cf', '#0ca678', '#20c997', '#2f9e44', '#5c940d', '#94d82d', '#fab005',
+  '#f59f00', '#fd7e14', '#e8590c', '#a0522d', '#795548', '#868e96', '#495057', '#212529'];
+const DEF_COLORS = ['#1c7ed6', '#e64980', '#0ca678', '#fd7e14', '#7048e8', '#fab005', '#1098ad', '#e03131', '#5c940d', '#ae3ec9'];
 function allLists() {
   const ib = S.lists.find(l => l.id === 'inbox');
-  const ls = [{ id: 'inbox', order: 0, ...ib, name: ib?.name || INBOX_NAME }, ...S.lists.filter(l => l.id !== 'inbox').sort((a, b) => (a.order || 0) - (b.order || 0))];
+  const ls = [{ id: 'inbox', order: 0, ...ib, name: ib?.name || INBOX_NAME }, ...S.lists.filter(l => l.id !== 'inbox')]
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
   // Een lijst zonder gekozen kleur krijgt vanzelf een kleur.
-  return ls.map((l, i) => l.color ? l : { ...l, color: LIST_COLORS[(i * 3 + 5) % LIST_COLORS.length] });
+  return ls.map((l, i) => l.color ? l : { ...l, color: DEF_COLORS[i % DEF_COLORS.length] });
 }
 const listName = id => allLists().find(l => l.id === id)?.name || INBOX_NAME;
 const listColor = id => allLists().find(l => l.id === id)?.color || '';
@@ -284,7 +288,8 @@ function renderLists() {
   $('#renameList').hidden = isSmart; $('#colorBtn').hidden = isSmart;
   $('#colorBtn .cdot').style.background = listColor(view) || 'var(--band)';
   if (isSmart) $('#colorRow').hidden = true;
-  $('#colorRow').innerHTML = LIST_COLORS.map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="Kleur ${c}" aria-pressed="${listColor(view) === c}"></button>`).join('');
+  $('#colorRow').innerHTML = LIST_COLORS.map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="Kleur ${c}" aria-pressed="${listColor(view) === c}"></button>`).join('')
+    + `<label class="own" title="Eigen kleur kiezen">Eigen kleur<input type="color" id="ownColor" value="${listColor(view) || '#1c7ed6'}"></label>`;
 }
 const BIN = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const STAR = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></svg>';
@@ -465,18 +470,21 @@ function snackSound() {
     });
   } catch (e) { /* geen geluid */ }
 }
+let fedTurn = +(localStorage.getItem('dierenTodo.fed') || -1);
 function feed(from) {
   snackSound();
   const tr = A().treat;
   if (S.stats.calm || !tr) { toast(`+${STEP_XP} XP`); return; }
   const visible = c => { const b = c.getBoundingClientRect(); return b.bottom > 40 && b.top < innerHeight - 40; };
-  const all = [...document.querySelectorAll('#meadow .cv')].filter(visible);
-  let target = all[Math.floor(Math.random() * all.length)], peek = null;
+  // De dieren krijgen om de beurt een snack: steeds het volgende dier in de wei.
+  const herd = [...document.querySelectorAll('#meadow .cv')];
+  fedTurn = (fedTurn + 1) % Math.max(1, herd.length);
+  try { localStorage.setItem('dierenTodo.fed', fedTurn); } catch (e) { /* geen opslag */ }
+  let target = herd[fedTurn] && visible(herd[fedTurn]) ? herd[fedTurn] : null, peek = null;
   if (!target) {
-    // De wei is niet in beeld: een dier dat je al hebt komt onderin het scherm kijken.
-    const have = Math.max(1, document.querySelectorAll('#meadow .cv').length);
+    // De wei is niet in beeld: het dier dat aan de beurt is komt onderin het scherm kijken.
     peek = document.createElement('div'); peek.className = 'peek cv';
-    peek.innerHTML = A().draw(Math.floor(Math.random() * have), 'happy');
+    peek.innerHTML = A().draw(fedTurn, 'happy');
     document.body.append(peek); target = peek;
   }
   const r = from?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
@@ -697,7 +705,7 @@ $('#newListForm').addEventListener('submit', e => {
   const n = $('#newListName').value.trim(); if (!n) return;
   const l = { id: uid(), name: n, order: Date.now() }; S.lists.push(l); saveList(l); $('#newListName').value = ''; view = l.id; render();
 });
-$('#lists').addEventListener('click', e => { const b = e.target.closest('[data-list]'); if (b) { view = b.dataset.list; q = ''; $('#search').value = ''; render(); } });
+$('#lists').addEventListener('click', e => { if (noClick || sortMode) return; const b = e.target.closest('[data-list]'); if (b) { view = b.dataset.list; q = ''; $('#search').value = ''; render(); } });
 function renameView() {
   const vt = $('#viewTitle'); if (vt.readOnly) return;
   const n = vt.value.trim();
@@ -710,12 +718,64 @@ function renameView() {
 $('#viewTitle').addEventListener('change', renameView);
 $('#renameList').addEventListener('click', () => { const vt = $('#viewTitle'); vt.focus(); vt.select(); });
 $('#colorBtn').addEventListener('click', () => { $('#colorRow').hidden = !$('#colorRow').hidden; });
-$('#colorRow').addEventListener('click', e => {
-  const c = e.target.closest('[data-color]')?.dataset.color; if (!c || !ready) return;
+function setListColor(c) {
+  if (!c || !ready) return;
   let l = S.lists.find(x => x.id === view);
   if (!l) { if (view !== 'inbox') return; l = { id: 'inbox', name: listName('inbox'), order: 0 }; S.lists.push(l); }
   l.color = c; saveList(l); $('#colorRow').hidden = true; render();
+}
+$('#colorRow').addEventListener('click', e => setListColor(e.target.closest('[data-color]')?.dataset.color));
+$('#colorRow').addEventListener('change', e => { if (e.target.id === 'ownColor') setListColor(e.target.value); });
+
+/* volgorde van lijsten slepen
+   Computer: lijst met de muis slepen.
+   Telefoon: lijst even vasthouden, dan staan de lijsten los en schuif je ze. Tik op Klaar. */
+let lDrag = null, noClick = false, sortMode = false;
+function setSortMode(on) {
+  sortMode = on; document.body.classList.toggle('lsortmode', on);
+  $('#sortDone').hidden = !on;
+  if (on) navigator.vibrate?.(15);
+}
+function lStart() { if (!lDrag) return; lDrag.on = true; lDrag.el.classList.add('lifting'); document.body.classList.add('lsorting'); }
+function lEnd(save) {
+  if (!lDrag) return;
+  clearTimeout(lDrag.timer);
+  const was = lDrag.on; lDrag.el.classList.remove('lifting'); document.body.classList.remove('lsorting'); lDrag = null;
+  if (!was) return;
+  noClick = true; setTimeout(() => { noClick = false; }, 50);
+  if (!save) return render();
+  const ids = [...document.querySelectorAll('#lists .li[data-list]:not(.smart)')].map(b => b.dataset.list);
+  ids.forEach((id, i) => {
+    let l = S.lists.find(x => x.id === id);
+    if (!l) { if (id !== 'inbox') return; l = { id: 'inbox', name: listName('inbox') }; S.lists.push(l); }
+    if (l.order !== (i + 1) * 10) { l.order = (i + 1) * 10; saveList(l); }
+  });
+  render();
+}
+$('#lists').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.li[data-list]'); if (!b || b.classList.contains('smart') || !ready || e.button > 0) return;
+  lDrag = { el: b, x: e.clientX, y: e.clientY, on: false, free: e.pointerType === 'mouse' || sortMode };
+  if (!lDrag.free) lDrag.timer = setTimeout(() => { setSortMode(true); noClick = true; setTimeout(() => { noClick = false; }, 600); }, 450);
 });
+addEventListener('pointermove', e => {
+  if (!lDrag) return;
+  const d = Math.hypot(e.clientX - lDrag.x, e.clientY - lDrag.y);
+  if (!lDrag.on) {
+    if (lDrag.free && d > 6) lStart();
+    else if (!lDrag.free && d > 10) { clearTimeout(lDrag.timer); lDrag = null; }
+    if (!lDrag?.on) return;
+  }
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('#lists .li[data-list]:not(.smart)');
+  if (!over || over === lDrag.el) return;
+  const r = over.getBoundingClientRect(), me = lDrag.el.getBoundingClientRect();
+  const row = Math.abs(r.top - me.top) < r.height / 2;   // lijsten naast elkaar (telefoon) of onder elkaar
+  const after = row ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
+  over.parentNode.insertBefore(lDrag.el, after ? over.nextSibling : over);
+});
+addEventListener('pointerup', () => lEnd(true));
+addEventListener('pointercancel', () => lEnd(false));
+$('#lists').addEventListener('contextmenu', e => { if (lDrag || sortMode) e.preventDefault(); });
+$('#sortDone').addEventListener('click', () => setSortMode(false));
 $('#viewTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 let delArm = null;
 $('#delList').addEventListener('click', e => {

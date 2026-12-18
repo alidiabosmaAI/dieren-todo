@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=202612182115">
+<link rel="stylesheet" href="style.css?v=202612182122">
 </head>
 <body>
 <section class="login" id="login" hidden>
@@ -61,6 +61,7 @@
  <aside>
   <h3>Lijsten</h3>
   <nav class="lists" id="lists" aria-label="Lijsten"></nav>
+  <p class="lists-hint">Sleep een lijst om de volgorde te veranderen. Op de telefoon: houd een lijst even vast en schuif daarna. <button type="button" class="btn" id="sortDone" hidden>Klaar</button></p>
   <form class="newlist" id="newListForm"><input type="text" id="newListName" placeholder="Nieuwe lijst" aria-label="Naam van nieuwe lijst" maxlength="60"><button class="btn" aria-label="Lijst toevoegen">+</button></form>
   <p class="hint">Sleep een taak naar een lijst om hem te verplaatsen.</p>
  </aside>
@@ -180,6 +181,6 @@
 
 <div id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button" hidden>Ongedaan maken</button></div>
 
-<script type="module" src="app.js?v=202612182115"></script>
+<script type="module" src="app.js?v=202612182122"></script>
 </body>
 </html>

@@ -12,6 +12,8 @@ function eyes(mood, x, y) {
 }
 
 /* ---------- cavia ---------- */
+// Een kleur wat donkerder maken (voor de oortjes).
+const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 const FURS = [['#c9772f', '#fff4e6'], ['#3d2b20', '#e8a464'], ['#f0cfa3', '#ffffff'], ['#8a5536', '#2a1c13'], ['#e9e2d8', '#c07a3c'], ['#b5652b', '#3a2618']];
 function cavia(i, mood) {
   const [f, p] = FURS[i % FURS.length];
@@ -23,8 +25,9 @@ function cavia(i, mood) {
   <path d="M10 52C10 28 34 18 62 18s50 10 50 32-20 26-50 26S10 74 10 52z" fill="${f}"/>
   <path d="M70 22c14-2 34 2 40 16 4 10 2 22-8 28-10 3-24 2-30-6-8-10-10-30-2-38z" fill="${p}"/>
   <path d="M20 34c6-10 18-12 22-6s-2 18-12 22-14-6-10-16z" fill="${p}" opacity=".9"/>
-  <g class="ear"><ellipse cx="80" cy="23" rx="9" ry="6.5" fill="#e59a9a" transform="rotate(-20 80 23)"/>
-  <ellipse cx="80" cy="23.5" rx="5" ry="3.5" fill="#f6c2c2" transform="rotate(-20 80 23.5)"/></g>
+
+  <g class="ear"><path d="M91 22C85 15 74 17 72 26c-1 6 3 10 8 8 4-2 7-7 11-12z" fill="${shade(f, .72)}"/>
+  <path d="M87 22c-5-2-10 0-11 6" stroke="${shade(f, .5)}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></g>
   ${eyes(mood, 95, 38)}
   <ellipse cx="111" cy="46" rx="3.2" ry="2.4" fill="#e86f8e"/>
   ${mouth}

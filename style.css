@@ -325,3 +325,15 @@ details.donebox summary{cursor:pointer;font-weight:800;padding:8px 4px;min-heigh
 .yum{position:fixed;transform:translate(-50%,-100%);background:#fff;color:#2a1c10;font:800 15px "Baloo 2",sans-serif;padding:2px 10px;border-radius:12px;z-index:72;pointer-events:none;animation:yum 2s ease-out both;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 @keyframes yum{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}15%,85%{opacity:1;transform:translate(-50%,-100%) scale(1)}100%{opacity:0}}
 .crumb{position:fixed;width:5px;height:5px;border-radius:50%;z-index:72;pointer-events:none}
+.li:not(.smart){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.li.lifting{background:var(--soft);border-color:var(--acc);box-shadow:0 6px 18px rgba(0,0,0,.2);transform:scale(1.04);cursor:grabbing;position:relative;z-index:5}
+body.lsorting{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.colorrow{max-width:520px}
+.colorrow button{width:30px;height:30px}
+.colorrow .own{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.colorrow .own input{width:34px;height:30px;padding:0;border:0;background:none;border-radius:8px}
+.lists-hint{font-size:12px;color:var(--muted);margin:2px 4px 0}
+body.lsortmode .lists .li:not(.smart){touch-action:none;border-style:dashed;border-color:var(--band);animation:wiggle .5s ease-in-out infinite}
+body.lsortmode .lists .li.lifting{animation:none}
+@keyframes wiggle{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.lists-hint #sortDone{min-height:34px;padding:4px 14px;margin-left:6px}
