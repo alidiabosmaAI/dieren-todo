@@ -126,11 +126,21 @@ async function boot() {
 }
 
 /* ---------- afgeleide gegevens ---------- */
+const INBOX_NAME = 'Losse taken';
+const LIST_COLORS = ['#e8590c', '#e03131', '#d6336c', '#9c36b5', '#4263eb', '#1c7ed6', '#0ca678', '#5c940d', '#f08c00', '#868e96'];
 function allLists() {
   const ib = S.lists.find(l => l.id === 'inbox');
-  return [{ id: 'inbox', name: ib?.name || 'Taken', order: 0 }, ...S.lists.filter(l => l.id !== 'inbox').sort((a, b) => (a.order || 0) - (b.order || 0))];
+  return [{ id: 'inbox', order: 0, ...ib, name: ib?.name || INBOX_NAME }, ...S.lists.filter(l => l.id !== 'inbox').sort((a, b) => (a.order || 0) - (b.order || 0))];
 }
-const listName = id => allLists().find(l => l.id === id)?.name || 'Taken';
+const listName = id => allLists().find(l => l.id === id)?.name || INBOX_NAME;
+const listColor = id => allLists().find(l => l.id === id)?.color || '';
+// Lijst zoeken bij "/privé": hoofdletters, accenten en spaties tellen niet mee.
+const norm = x => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+function findList(word) {
+  const w = norm(word); if (!w) return null;
+  const ls = allLists();
+  return ls.find(l => norm(l.name) === w) || ls.find(l => norm(l.name).startsWith(w)) || null;
+}
 const level = xp => { let L = 1; while (xp >= 50 * L * (L + 1)) L++; return L; };
 const lvlStart = L => 50 * (L - 1) * L;
 const titleFor = L => { const t = A().titles; return L <= t.length ? t[L - 1] : `${t[t.length - 1]} ${L - t.length + 1}`; };
@@ -181,8 +191,9 @@ const estLabel = m => !m ? '' : m >= 120 ? '2 uur of meer' : m >= 60 ? `${m / 60
 /* ---------- snel invoeren: "mail Jan morgen !1 15m" ---------- */
 const DAYS = { zondag: 0, zo: 0, maandag: 1, ma: 1, dinsdag: 2, di: 2, woensdag: 3, wo: 3, donderdag: 4, do: 4, vrijdag: 5, vr: 5, zaterdag: 6, za: 6 };
 function quickParse(text) {
-  let s = ' ' + text + ' ', due = null, prio = null, est = null;
+  let s = ' ' + text + ' ', due = null, prio = null, est = null, listId = null, listMiss = null, steps = [];
   const take = (re, fn) => { const m = s.match(re); if (m) { fn(m); s = s.replace(m[0], ' '); } };
+  take(/\s\/(\p{L}[\p{L}\p{N}_-]*)(?=\s)/u, m => { const l = findList(m[1]); if (l) listId = l.id; else listMiss = m[1]; });
   take(/\s!([1-4])(?=\s)/, m => { prio = +m[1]; });
   take(/\s(\d{1,3})\s?(m|min|minuten|u|uur)(?=\s)/i, m => { est = /^u/i.test(m[2]) ? +m[1] * 60 : +m[1]; });
   take(/\s(vandaag)(?=\s)/i, () => { due = today(); });
@@ -199,13 +210,23 @@ function quickParse(text) {
     if (ymd(d) < today()) d = new Date(t.getFullYear() + 1, +m[2] - 1, +m[1]);
     due = ymd(d);
   });
-  return { title: s.replace(/\s+/g, ' ').trim(), due, prio, est };
+  let title = s.replace(/\s+/g, ' ').trim();
+  // "Kerstkaarten schrijven: oma; opa; buren" wordt een taak met drie subtaken.
+  const c = title.indexOf(':');
+  if (c > 0 && title.slice(c + 1).includes(';')) {
+    steps = title.slice(c + 1).split(';').map(x => x.trim().replace(/[.]+$/, '').trim()).filter(Boolean);
+    title = title.slice(0, c).trim();
+  }
+  return { title, due, prio, est, listId, listMiss, steps };
 }
 function showParseHint() {
   const v = $('#newTask').value, p = quickParse(v), bits = [];
   if (p.due) bits.push(`deadline ${dueLabel(p.due)[0].toLowerCase()}`);
   if (p.prio) bits.push(`prioriteit ${p.prio}`);
   if (p.est) bits.push(estLabel(p.est));
+  if (p.listId) bits.push(`lijst ${listName(p.listId)}`);
+  if (p.listMiss) bits.push(`geen lijst "${p.listMiss}" gevonden`);
+  if (p.steps.length) bits.push(p.steps.length === 1 ? '1 subtaak' : `${p.steps.length} subtaken`);
   $('#parseHint').textContent = bits.length && p.title ? `Wordt: “${p.title}” · ${bits.join(' · ')}` : '';
 }
 
@@ -249,7 +270,7 @@ function renderMeadow() {
 function renderLists() {
   const open = S.tasks.filter(t => !t.done);
   const cnt = id => open.filter(t => id === 'all' ? 1 : id === 'today' ? isPicked(t) || (t.due && t.due <= today()) : (t.listId || 'inbox') === id).length;
-  const item = (id, name, smart) => `<button class="li${smart ? ' smart' : ''}${view === id ? ' on' : ''}" data-list="${esc(id)}" type="button"><span class="dot"></span><span>${esc(name)}</span><span class="n">${cnt(id) || ''}</span></button>`;
+  const item = (id, name, smart) => `<button class="li${smart ? ' smart' : ''}${view === id ? ' on' : ''}" data-list="${esc(id)}" type="button"><span class="dot"${!smart && listColor(id) ? ` style="background:${listColor(id)}"` : ''}></span><span>${esc(name)}</span><span class="n">${cnt(id) || ''}</span></button>`;
   if (view !== 'all' && view !== 'today' && ready && !allLists().some(l => l.id === view)) view = 'all';
   $('#lists').innerHTML = item('all', 'Alle taken', 1) + item('today', 'Mijn dag', 1) + '<div class="sep"></div>' + allLists().map(l => item(l.id, l.name, 0)).join('');
   const isSmart = view === 'all' || view === 'today';
@@ -258,13 +279,17 @@ function renderLists() {
   if (document.activeElement !== vt) vt.value = title;
   vt.readOnly = isSmart; vt.title = isSmart ? '' : 'Klik om de naam te wijzigen';
   $('#delList').hidden = isSmart || view === 'inbox';
+  $('#renameList').hidden = isSmart; $('#colorBtn').hidden = isSmart;
+  $('#colorBtn').style.background = listColor(view) || 'var(--band)';
+  if (isSmart) $('#colorRow').hidden = true;
+  $('#colorRow').innerHTML = LIST_COLORS.map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="Kleur ${c}" aria-pressed="${listColor(view) === c}"></button>`).join('');
 }
 const BIN = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const STAR = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></svg>';
 function taskHTML(t) {
   const [dl, dc] = dueLabel(t.due);
   const meta = [];
-  if (view === 'all' || view === 'today') meta.push(`<span>${esc(listName(t.listId || 'inbox'))}</span>`);
+  if (view === 'all' || view === 'today') { const lc = listColor(t.listId || 'inbox'); meta.push(`<span class="ltag"${lc ? ` style="--lc:${lc}"` : ''}>${esc(listName(t.listId || 'inbox'))}</span>`); }
   if (dl && !t.done) meta.push(`<span class="${dc}">${esc(dl)}</span>`);
   if (t.est && !t.done) meta.push(`<span>${esc(estLabel(t.est))}</span>`);
   const steps = t.steps || [];
@@ -637,7 +662,10 @@ $('#addForm').addEventListener('submit', e => {
   e.preventDefault(); if (!ready) return;
   const raw = $('#newTask').value.trim(); if (!raw) { $('#newTask').focus(); return; }
   const p = quickParse(raw);
-  addTask(p.title || raw, p.due || $('#newDue').value, p.prio || newPrio, { est: p.est });
+  const extra = { est: p.est, steps: p.steps.map(text => ({ id: uid(), text, done: false })) };
+  if (p.listId) extra.listId = p.listId;
+  addTask(p.title || raw, p.due || $('#newDue').value, p.prio || newPrio, extra);
+  if (p.listId && view !== 'all' && view !== 'today' && p.listId !== view) toast(`Toegevoegd aan "${listName(p.listId)}"`);
   $('#newTask').value = ''; $('#newDue').value = ''; $('#parseHint').textContent = ''; $('#newTask').focus();
 });
 $('#newListForm').addEventListener('submit', e => {
@@ -656,6 +684,14 @@ function renameView() {
   saveList(l); render(); toast('Naam gewijzigd');
 }
 $('#viewTitle').addEventListener('change', renameView);
+$('#renameList').addEventListener('click', () => { const vt = $('#viewTitle'); vt.focus(); vt.select(); });
+$('#colorBtn').addEventListener('click', () => { $('#colorRow').hidden = !$('#colorRow').hidden; });
+$('#colorRow').addEventListener('click', e => {
+  const c = e.target.closest('[data-color]')?.dataset.color; if (!c || !ready) return;
+  let l = S.lists.find(x => x.id === view);
+  if (!l) { if (view !== 'inbox') return; l = { id: 'inbox', name: listName('inbox'), order: 0 }; S.lists.push(l); }
+  l.color = c; saveList(l); $('#colorRow').hidden = true; render();
+});
 $('#viewTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 let delArm = null;
 $('#delList').addEventListener('click', e => {

@@ -66,9 +66,12 @@
  </aside>
  <main>
   <div class="mhead">
+   <button type="button" class="cdot" id="colorBtn" title="Kleur van de lijst" aria-label="Kleur van de lijst kiezen" hidden></button>
    <input id="viewTitle" aria-label="Naam van de lijst" maxlength="60">
+   <button class="btn ghost" id="renameList" type="button" title="Naam wijzigen" aria-label="Naam van de lijst wijzigen" hidden>✎</button>
    <button class="btn ghost" id="delList" type="button" hidden>Lijst verwijderen</button>
   </div>
+  <div class="colorrow" id="colorRow" hidden></div>
   <form class="add" id="addForm">
    <input type="text" id="newTask" placeholder="Taak toevoegen, bijv. mail Jan morgen !1" aria-label="Nieuwe taak" maxlength="200" autocomplete="off">
    <input type="date" id="newDue" aria-label="Deadline">
@@ -76,6 +79,13 @@
    <button class="btn">Toevoegen</button>
   </form>
   <p class="parse" id="parseHint" aria-live="polite"></p>
+  <details class="tips"><summary>Sneltoetsen bij het invoeren</summary><ul>
+   <li><code>/privé</code> zet de taak in de lijst Privé</li>
+   <li><code>Kerstkaarten: oma; opa; buren</code> maakt een taak met 3 subtaken</li>
+   <li><code>!1</code> tot <code>!4</code> geeft de prioriteit</li>
+   <li><code>morgen</code>, <code>vrijdag</code> of <code>24-12</code> zet de deadline</li>
+   <li><code>15m</code> of <code>1u</code> geeft de tijdsduur</li>
+  </ul></details>
   <div class="tools">
    <input type="search" id="search" placeholder="Zoeken in taken" aria-label="Zoeken">
    <select id="sortSel" aria-label="Sorteren en filteren"><option value="prio">Sorteer op prioriteit</option><option value="due">Sorteer op deadline</option><option value="quick">Alleen snelle klusjes</option></select>

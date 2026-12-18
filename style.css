@@ -308,3 +308,15 @@ details.donebox summary{cursor:pointer;font-weight:800;padding:8px 4px;min-heigh
 @keyframes peekin{from{transform:translateY(100%)}to{transform:translateY(8%)}}
 @keyframes peekout{from{transform:translateY(8%)}to{transform:translateY(110%)}}
 .lvlrow{margin-top:2px}.lvlrow .linkbtn{color:var(--muted);font-size:13px;min-height:36px;padding:4px}
+.cdot{width:22px;height:22px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0;flex:none;align-self:center}
+#renameList{min-width:44px;padding:6px 10px;font-size:18px}
+.colorrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.colorrow button{width:32px;height:32px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0}
+.colorrow button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink,#222)}
+.meta .ltag{display:inline-flex;align-items:center;gap:5px}
+.meta .ltag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lc,var(--band))}
+.tips{margin:6px 4px 0;font-size:13px;color:var(--muted)}
+.tips summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.tips ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
+.tips code{font-weight:800;color:var(--ink,inherit)}
+.colorrow[hidden],.cdot[hidden],#renameList[hidden]{display:none}
