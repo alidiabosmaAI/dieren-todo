@@ -1,5 +1,5 @@
-import { ANIMALS } from './animals.js?v=202612182138';
-import { createStore, chooseLocal } from './store.js?v=202612182138';
+import { ANIMALS } from './animals.js?v=202612182139';
+import { createStore, chooseLocal } from './store.js?v=202612182139';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
