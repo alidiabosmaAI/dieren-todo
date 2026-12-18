@@ -1,6 +1,6 @@
-import { ANIMALS } from './animals.js?v=202612182237';
-import { megaFeest } from './feest.js?v=202612182237';
-import { createStore, chooseLocal } from './store.js?v=202612182237';
+import { ANIMALS } from './animals.js?v=202612182243';
+import { megaFeest } from './feest.js?v=202612182243';
+import { createStore, chooseLocal } from './store.js?v=202612182243';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,6 +66,7 @@ function checkReady() {
   if (!ready && got.t && got.l && got.s) ready = true;
   render();
   if (ready && !Array.isArray(S.stats.earned)) checkMiles();
+  if (ready) setTimeout(autoReview, 1500);
 }
 function syncText(state) {
   const m = store?.mode;
@@ -200,14 +201,37 @@ function dueLabel(due) {
   if (diff < 0) return [`Was voor ${nice(due)}`, 'late'];
   return [nice(due), ''];
 }
+const REPEAT = { day: 'elke dag', weekdays: 'elke werkdag', week: 'elke week', month: 'elke maand', year: 'elk jaar' };
+const ENERGY = { low: 'weinig energie', high: 'veel energie' };
+// Volgende datum voor een herhalende taak. Altijd na vandaag.
+function nextDue(t) {
+  const r = t.repeat, day = t.repDay || +(t.due || today()).slice(8);
+  const step = x => {
+    if (r === 'day') return addDays(x, 1);
+    if (r === 'weekdays') { let y = addDays(x, 1); while ([0, 6].includes(parse(y).getDay())) y = addDays(y, 1); return y; }
+    if (r === 'week') return addDays(x, 7);
+    const p = parse(x), m = p.getMonth() + (r === 'year' ? 12 : 1);
+    const last = new Date(p.getFullYear(), m + 1, 0).getDate();
+    return ymd(new Date(p.getFullYear(), m, Math.min(day, last)));
+  };
+  let n = step(t.due || today());
+  while (n <= today()) n = step(n);
+  return n;
+}
 const estLabel = m => !m ? '' : m >= 120 ? '2 uur of meer' : m >= 60 ? `${m / 60} uur` : `${m} min`;
 
 /* ---------- snel invoeren: "mail Jan morgen !1 15m" ---------- */
 const DAYS = { zondag: 0, zo: 0, maandag: 1, ma: 1, dinsdag: 2, di: 2, woensdag: 3, wo: 3, donderdag: 4, do: 4, vrijdag: 5, vr: 5, zaterdag: 6, za: 6 };
 function quickParse(text) {
-  let s = ' ' + text + ' ', due = null, prio = null, est = null, listId = null, listMiss = null, steps = [];
+  let s = ' ' + text + ' ', due = null, prio = null, est = null, listId = null, listMiss = null, steps = [], repeat = null, energy = null;
   const take = (re, fn) => { const m = s.match(re); if (m) { fn(m); s = s.replace(m[0], ' '); } };
   take(/\s\/(\p{L}[\p{L}\p{N}_-]*)(?=\s)/u, m => { const l = findList(m[1]); if (l) listId = l.id; else listMiss = m[1]; });
+  take(/\s(?:elke|iedere|elk|ieder)\s(dag|werkdag|week|maand|jaar|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)(?=\s)/i, m => {
+    const w = m[1].toLowerCase();
+    if (w in DAYS) { repeat = 'week'; due = addDays(today(), (DAYS[w] - new Date().getDay() + 7) % 7); }
+    else repeat = { dag: 'day', werkdag: 'weekdays', week: 'week', maand: 'month', jaar: 'year' }[w];
+  });
+  take(/\s(weinig|veel)\senergie(?=\s)/i, m => { energy = m[1].toLowerCase() === 'weinig' ? 'low' : 'high'; });
   take(/\s!([1-4])(?=\s)/, m => { prio = +m[1]; });
   take(/\s(\d{1,3})\s?(m|min|minuten|u|uur)(?=\s)/i, m => { est = /^u/i.test(m[2]) ? +m[1] * 60 : +m[1]; });
   take(/\s(vandaag)(?=\s)/i, () => { due = today(); });
@@ -231,13 +255,15 @@ function quickParse(text) {
     steps = title.slice(c + 1).split(';').map(x => x.trim().replace(/[.]+$/, '').trim()).filter(Boolean);
     title = title.slice(0, c).trim();
   }
-  return { title, due, prio, est, listId, listMiss, steps };
+  return { title, due, prio, est, listId, listMiss, steps, repeat, energy };
 }
 function showParseHint() {
   const v = $('#newTask').value, p = quickParse(v), bits = [];
   if (p.due) bits.push(`deadline ${dueLabel(p.due)[0].toLowerCase()}`);
   if (p.prio) bits.push(`prioriteit ${p.prio}`);
   if (p.est) bits.push(estLabel(p.est));
+  if (p.repeat) bits.push(REPEAT[p.repeat]);
+  if (p.energy) bits.push(ENERGY[p.energy]);
   if (p.listId) bits.push(`lijst ${listName(p.listId)}`);
   if (p.listMiss) bits.push(`geen lijst "${p.listMiss}" gevonden`);
   if (p.steps.length) bits.push(p.steps.length === 1 ? '1 subtaak' : `${p.steps.length} subtaken`);
@@ -245,7 +271,7 @@ function showParseHint() {
 }
 
 /* ---------- render ---------- */
-function render() { renderStats(); renderMeadow(); renderLists(); renderTasks(); }
+function render() { renderStats(); renderMeadow(); renderLists(); renderTasks(); renderStale(); }
 function renderStats() {
   const st = S.stats, x = levelXp(st), L = level(x), a = lvlStart(L), b = lvlStart(L + 1);
   $('#lvlName').textContent = titleFor(L);
@@ -267,6 +293,8 @@ function renderStats() {
   $('#soundBtn').setAttribute('aria-pressed', String(st.sound !== false));
   $('#calmBtn').textContent = st.calm ? 'Rustige wei aan' : 'Rustige wei uit';
   $('#calmBtn').setAttribute('aria-pressed', String(!!st.calm));
+  $('#staleBtn').textContent = st.stale === false ? 'Blijft liggen uit' : 'Blijft liggen aan';
+  $('#staleBtn').setAttribute('aria-pressed', String(st.stale !== false));
   const tot = st.total || 0;
   renderMiles();
 }
@@ -285,7 +313,8 @@ function checkMiles() {
   if (!Array.isArray(st.earned)) { S.stats = { ...st, earned: now }; saveStats(); return; }   // eerste keer: niets inhalen
   const fresh = now.filter(id => !st.earned.includes(id));
   if (!fresh.length) return;
-  S.stats = { ...st, earned: [...st.earned, ...fresh] }; saveStats(); renderMiles();
+  const at = { ...(st.earnedAt || {}) }; fresh.forEach(id => { at[id] = today(); });
+  S.stats = { ...st, earned: [...st.earned, ...fresh], earnedAt: at }; saveStats(); renderMiles();
   // Meerdere mijlpalen tegelijk? Dan één feest voor de grootste, met de rest erbij genoemd.
   const ms = fresh.map(id => MILES.find(m => m.id === id)), main = ms[ms.length - 1];
   const others = ms.slice(0, -1).map(m => m.label);
@@ -354,6 +383,8 @@ function taskHTML(t) {
   if (view === 'all' || view === 'today') { const lc = listColor(t.listId || 'inbox'); meta.push(`<span class="ltag"${lc ? ` style="--lc:${lc}"` : ''}>${esc(listName(t.listId || 'inbox'))}</span>`); }
   if (dl && !t.done) meta.push(`<span class="${dc}">${esc(dl)}</span>`);
   if (t.est && !t.done) meta.push(`<span>${esc(estLabel(t.est))}</span>`);
+  if (t.repeat && !t.done) meta.push(`<span>↻ ${esc(REPEAT[t.repeat] || '')}</span>`);
+  if (t.energy === 'low' && !t.done) meta.push('<span>weinig energie</span>');
   const steps = t.steps || [];
   if (steps.length) meta.push(`<span>${steps.filter(s => s.done).length}/${steps.length} subtaken</span>`);
   if (t.source === 'email') meta.push('<span class="tag">e-mail</span>');
@@ -374,6 +405,7 @@ function visibleOpen() {
   const ql = q.trim().toLowerCase();
   return S.tasks.filter(t => !t.done && inView(t)
     && (sortBy !== 'quick' || (t.est && t.est <= 15))
+    && (sortBy !== 'low' || t.energy === 'low')
     && (!ql || (t.title + ' ' + (t.notes || '')).toLowerCase().includes(ql)));
 }
 function renderTasks() {
@@ -397,6 +429,7 @@ function renderTasks() {
   }
   const emptyTxt = ql ? 'Geen taken gevonden.'
     : sortBy === 'quick' ? 'Geen snelle klusjes. Geef taken een tijd van 5 of 15 minuten om ze hier te zien.'
+    : sortBy === 'low' ? 'Geen taken voor weinig energie. Kies bij een taak "Energie: weinig", of typ "weinig energie" bij het invoeren. Rustig aan vandaag is ook goed.'
     : view === 'today' ? 'Nog niets voor vandaag. Tik op het sterretje bij een taak om hem op je dag te zetten. Kies er niet meer dan 3.'
     : done.length ? 'Alles af in deze lijst. Mooi werk!' : 'Nog geen taken. Voeg hierboven je eerste taak toe.';
   $('#tasks').innerHTML = h || `<li class="empty"><span class="cv">${A().draw(2, 'happy')}</span>${emptyTxt}</li>`;
@@ -427,6 +460,13 @@ function toggleDone(id, from) {
     const d = today(), before = level(levelXp(st)), hadGoal = roundCount(st) >= st.goal, herdBefore = herdSize(roundCount(st), st.goal);
     const xp = (XP[t.prio] || 10) + (t.due && t.due >= d ? 10 : 0);
     Object.assign(t, { done: true, doneAt: d, xp });
+    if (t.repeat) {
+      const nx = { ...t, id: uid(), done: false, doneAt: null, xp: 0, created: Date.now(), myDay: null, due: nextDue(t), repDay: t.repDay || +(t.due || d).slice(8), snooze: null,
+        steps: (t.steps || []).map(x => ({ id: uid(), text: x.text, done: false })) };
+      delete nx.nextId;
+      S.tasks.push(nx); saveTask(nx); t.nextId = nx.id;
+      setTimeout(() => toast(`Komt terug op ${nice(nx.due)}`), 900);
+    }
     st.xp += xp; st.total = (st.total || 0) + 1; st.byDay[d] = (st.byDay[d] || 0) + 1;
     st.xpByDay = { ...(st.xpByDay || {}) }; st.xpByDay[d] = (st.xpByDay[d] || 0) + xp;
     for (const k of Object.keys(st.xpByDay).sort().slice(0, -60)) delete st.xpByDay[k];
@@ -445,6 +485,7 @@ function toggleDone(id, from) {
     if (t.doneAt && st.byDay[t.doneAt]) st.byDay[t.doneAt]--;
     if (t.doneAt && st.xpByDay?.[t.doneAt]) { st.xpByDay = { ...st.xpByDay }; st.xpByDay[t.doneAt] = Math.max(0, st.xpByDay[t.doneAt] - (t.xp || 0)); }
     Object.assign(t, { done: false, doneAt: null, xp: 0 }); S.stats = st;
+    if (t.nextId) { const i = S.tasks.findIndex(x => x.id === t.nextId && !x.done); if (i >= 0) { delTask(t.nextId); S.tasks.splice(i, 1); } t.nextId = null; }
   }
   saveTask(t); saveStats();
   checkMiles();
@@ -775,8 +816,10 @@ $('#addForm').addEventListener('submit', e => {
   const raw = $('#newTask').value.trim(); if (!raw) { $('#newTask').focus(); return; }
   const p = quickParse(raw);
   const extra = { est: p.est, steps: p.steps.map(text => ({ id: uid(), text, done: false })) };
+  if (p.repeat) extra.repeat = p.repeat;
+  if (p.energy) extra.energy = p.energy;
   if (p.listId) extra.listId = p.listId;
-  addTask(p.title || raw, p.due || $('#newDue').value, p.prio || newPrio, extra);
+  addTask(p.title || raw, p.due || $('#newDue').value || (p.repeat ? today() : null), p.prio || newPrio, extra);
   if (p.listId && view !== 'all' && view !== 'today' && p.listId !== view) toast(`Toegevoegd aan "${listName(p.listId)}"`);
   $('#newTask').value = ''; $('#newDue').value = ''; $('#parseHint').textContent = ''; $('#newTask').focus();
 });
@@ -955,6 +998,7 @@ function openEdit(id) {
   const t = S.tasks.find(x => x.id === id); if (!t) return; editId = id;
   $('#eTitle').value = t.title; $('#eNotes').value = t.notes || ''; $('#eDue').value = t.due || ''; $('#ePrio').value = String(t.prio);
   $('#eEst').value = t.est ? String(t.est) : '';
+  $('#eRepeat').value = t.repeat || ''; $('#eEnergy').value = t.energy || '';
   $('#eList').innerHTML = allLists().map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
   $('#eList').value = t.listId || 'inbox';
   $('#eToday').textContent = isPicked(t) ? 'Van mijn dag halen' : 'Op mijn dag zetten';
@@ -979,7 +1023,9 @@ $('#eToday').addEventListener('click', () => { const t = editTask(); if (!t) ret
 $('#eTomorrow').addEventListener('click', () => { const t = editTask(); if (!t) return; toTomorrow(t); $('#eDue').value = t.due; toast('Staat op morgen'); });
 $('#editForm').addEventListener('submit', e => {
   e.preventDefault(); const t = editTask(); if (!t) return closeEdit();
-  Object.assign(t, { title: $('#eTitle').value.trim() || t.title, notes: $('#eNotes').value, due: $('#eDue').value || null, prio: +$('#ePrio').value, est: +$('#eEst').value || null, listId: $('#eList').value });
+  const rp = $('#eRepeat').value || null;
+  Object.assign(t, { title: $('#eTitle').value.trim() || t.title, notes: $('#eNotes').value, due: $('#eDue').value || (rp ? today() : null), prio: +$('#ePrio').value, est: +$('#eEst').value || null, listId: $('#eList').value, repeat: rp, energy: $('#eEnergy').value || null });
+  if (!rp) t.repDay = null; else if ($('#eDue').value) t.repDay = +t.due.slice(8);
   saveTask(t); closeEdit();
 });
 $('#eClose').addEventListener('click', closeEdit);
@@ -990,7 +1036,90 @@ addEventListener('keydown', e => {
   if (!$('#sheet').hidden) closeEdit();
   else if (!$('#mailSheet').hidden) closeMail();
   else if (!$('#focus').hidden) $('#fClose').click();
+  else if (!$('#review').hidden) closeReview();
 });
+
+/* ---------- blijft liggen: oude taken met een lage prioriteit ---------- */
+const STALE_DAYS = 21;
+function staleTasks() {
+  const now = Date.now();
+  return S.tasks.filter(t => !t.done && +t.prio >= 3 && t.created && now - t.created >= STALE_DAYS * 864e5
+    && !t.repeat && !isPicked(t) && !(t.snooze && t.snooze > today()))
+    .sort((a, b) => a.created - b.created);
+}
+function ageLabel(ms) {
+  const d = Math.floor((Date.now() - ms) / 864e5);
+  if (d >= 60) return `ligt er al ruim ${Math.floor(d / 30)} maanden`;
+  return `ligt er al ${Math.floor(d / 7)} weken`;
+}
+function renderStale() {
+  const box = $('#stale');
+  const list = ready && view === 'all' && !q.trim() && S.stats.stale !== false ? staleTasks() : [];
+  if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="sthead"><b>Blijft al even liggen</b><button type="button" class="linkbtn" data-st="hide">Verbergen</button></div>
+  <p>Zin om er eentje op te pakken? Een kleine stap is ook goed. Of laat hem los: weggooien mag ook.</p>
+  <ul>${list.slice(0, 3).map(t => `<li data-id="${esc(t.id)}"><button type="button" class="sttl" data-st="edit">${esc(t.title)}<small>${ageLabel(t.created)} · prioriteit ${t.prio}</small></button>
+  <button type="button" class="btn ghost" data-st="pick">Op mijn dag</button><button type="button" class="btn ghost" data-st="later">Later</button><button type="button" class="btn ghost" data-st="drop">Weg ermee</button></li>`).join('')}</ul>
+  ${list.length > 3 ? `<p class="small">En nog ${list.length - 3} andere.</p>` : ''}`;
+}
+$('#stale').addEventListener('click', e => {
+  const b = e.target.closest('[data-st]'); if (!b || !ready) return;
+  const act = b.dataset.st;
+  if (act === 'hide') { S.stats = { ...S.stats, stale: false }; saveStats(); render(); toast('Verborgen. Onderaan zet je "Blijft liggen" weer aan.'); return; }
+  const id = b.closest('li')?.dataset.id, t = S.tasks.find(x => x.id === id); if (!t) return;
+  if (act === 'edit') openEdit(id);
+  else if (act === 'pick') togglePick(t);
+  else if (act === 'later') { t.snooze = addDays(today(), 14); saveTask(t); render(); toast('Prima. Over 2 weken vraag ik het nog een keer.', () => { t.snooze = null; saveTask(t); render(); }); }
+  else if (act === 'drop') removeTask(id);
+});
+$('#staleBtn').addEventListener('click', () => { if (!ready) return; S.stats = { ...S.stats, stale: S.stats.stale === false }; saveStats(); render(); });
+
+/* ---------- terugblik op de week ---------- */
+const DAYNAME = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+// Zondag: deze week. Maandag: de week ervoor. Andere dagen: deze week tot nu toe.
+const reviewWeek = () => new Date().getDay() === 1 ? addDays(weekStart(), -7) : weekStart();
+function weekData(ws) {
+  const st = S.stats, days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).filter(d => d <= today());
+  const per = days.map(d => [d, (st.byDay || {})[d] || 0]);
+  const n = per.reduce((a, [, c]) => a + c, 0);
+  const best = per.reduce((a, b) => b[1] > a[1] ? b : a, ['', 0]);
+  const xp = days.reduce((a, d) => a + ((st.xpByDay || {})[d] || 0), 0);
+  const active = per.filter(([, c]) => c > 0).length;
+  const miles = Object.entries(st.earnedAt || {}).filter(([, d]) => days.includes(d)).map(([id]) => MILES.find(m => m.id === id)?.label).filter(Boolean);
+  const tasks = S.tasks.filter(t => t.done && t.doneAt && days.includes(t.doneAt)).sort((a, b) => a.prio - b.prio).slice(0, 5);
+  return { n, best, xp, active, miles, tasks };
+}
+function openReview(ws = reviewWeek()) {
+  const w = weekData(ws), a = A();
+  const end = addDays(ws, 6) > today() ? today() : addDays(ws, 6);
+  $('#rvRange').textContent = `${nice(ws)} t/m ${nice(end)}`;
+  $('#rvAnimal').innerHTML = a.draw(w.n ? 1 : 0, w.n ? 'party' : 'ok');
+  let h;
+  if (!w.n) h = '<p class="rvtxt">Een rustige week. Dat mag ook. Volgende week is er weer een nieuwe kans.</p>';
+  else {
+    h = `<div class="rvnums"><div><b>${w.n}</b><span>${w.n === 1 ? 'taak af' : 'taken af'}</span></div><div><b>${w.active}</b><span>${w.active === 1 ? 'dag bezig' : 'dagen bezig'}</span></div><div><b>${w.xp}</b><span>XP</span></div></div>`;
+    if (w.best[1] > 1) h += `<p class="rvtxt">Je drukste dag was <b>${DAYNAME[parse(w.best[0]).getDay()]}</b>, met ${w.best[1]} taken.</p>`;
+    if (w.miles.length) h += `<p class="rvtxt">Mijlpaal gehaald: <b>${w.miles.map(esc).join(', ')}</b></p>`;
+    if (w.tasks.length) h += `<p class="rvlab">Hier mag je trots op zijn</p><ul class="rvlist">${w.tasks.map(t => `<li>${esc(t.title)}</li>`).join('')}</ul>`;
+  }
+  $('#rvBody').innerHTML = h;
+  $('#rvAuto').checked = S.stats.review !== false;
+  $('#review').hidden = false;
+  if (w.n) { playSound(); cheer(); }
+}
+function autoReview() {
+  if (!ready || S.stats.review === false || !$('#review').hidden) return;
+  const d = new Date().getDay(); if (d !== 0 && d !== 1) return;
+  const ws = reviewWeek(); if (S.stats.reviewSeen === ws || !weekData(ws).n) return;
+  S.stats = { ...S.stats, reviewSeen: ws }; saveStats();
+  openReview(ws);
+}
+const closeReview = () => { $('#review').hidden = true; };
+$('#rvClose').addEventListener('click', closeReview);
+$('#review').addEventListener('click', e => { if (e.target.id === 'review') closeReview(); });
+$('#rvAuto').addEventListener('change', e => { S.stats = { ...S.stats, review: e.target.checked }; saveStats(); });
+$('#reviewBtn').addEventListener('click', () => { if (ready) openReview(); });
 
 setInterval(() => { if (ready && $('#sheet').hidden && $('#mailSheet').hidden) render(); }, 60000);
 boot();

@@ -431,3 +431,28 @@ body.lsortmode .lists .li.lifting{animation:none}
 @keyframes bellyslide{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(0,-30%) rotate(80deg)}60%{transform:translate(34px,-30%) rotate(80deg)}85%{transform:translate(0,0) rotate(0)}}
 .meadow[data-a=pinguin] .cv.pop:nth-child(2n){animation:bellyslide 2.8s ease-in-out 1!important}
 .mega[data-a=pinguin] .joy:nth-child(2n){animation:bellyslide 2.8s ease-in-out infinite;animation-delay:var(--d)}
+/* blijft liggen */
+.stale{background:var(--soft);border-radius:16px;padding:10px 14px 6px;margin:0 0 12px;font-size:14px}
+.stale[hidden]{display:none}
+.stale .sthead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stale p{margin:2px 0 6px;color:var(--muted);font-weight:700}
+.stale ul{list-style:none;margin:0;padding:0}
+.stale li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.stale .sttl{flex:1 1 14em;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;display:grid}
+.stale .sttl small{font-weight:700;color:var(--muted)}
+.stale .btn{min-height:34px;padding:4px 12px;font-size:13px}
+/* weekterugblik */
+.rv{text-align:center}
+.rv .rvani{width:min(200px,60%);margin:0 auto}
+.rv h3{margin:0}
+.rv .small{margin:0}
+.rvnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.rvnums div{background:var(--soft);border-radius:14px;padding:10px 4px;display:grid}
+.rvnums b{font-size:26px;line-height:1.1}
+.rvnums span{font-size:13px;font-weight:700;color:var(--muted)}
+.rvtxt{margin:4px 0}
+.rvlab{margin:8px 0 2px;font-weight:800}
+.rvlist{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.rvlist li{background:var(--soft);border-radius:10px;padding:6px 10px}
+.rv .check{justify-content:center}
+.stale .linkbtn{color:var(--muted);min-height:32px;padding:4px;font-size:13px}

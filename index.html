@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=202612182237">
+<link rel="stylesheet" href="style.css?v=202612182243">
 </head>
 <body>
 <section class="login" id="login" hidden>
@@ -87,13 +87,16 @@
    <li><code>!1</code> tot <code>!4</code> geeft de prioriteit</li>
    <li><code>morgen</code>, <code>vrijdag</code> of <code>24-12</code> zet de deadline</li>
    <li><code>15m</code> of <code>1u</code> geeft de tijdsduur</li>
+   <li><code>elke week</code>, <code>elke maandag</code> of <code>elke maand</code> laat de taak terugkomen</li>
+   <li><code>weinig energie</code> zet de taak bij "Ik heb weinig energie"</li>
   </ul></details>
   <div class="tools">
    <input type="search" id="search" placeholder="Zoeken in taken" aria-label="Zoeken">
-   <select id="sortSel" aria-label="Sorteren en filteren"><option value="prio">Sorteer op prioriteit</option><option value="due">Sorteer op deadline</option><option value="quick">Alleen snelle klusjes</option></select>
+   <select id="sortSel" aria-label="Sorteren en filteren"><option value="prio">Sorteer op prioriteit</option><option value="due">Sorteer op deadline</option><option value="quick">Alleen snelle klusjes</option><option value="low">Ik heb weinig energie</option></select>
    <button class="btn ghost" id="mailBtn" type="button">E-mail plakken</button>
    <button class="btn ghost" id="focusBtn" type="button">Focus</button>
   </div>
+  <section class="stale" id="stale" hidden aria-label="Taken die al even blijven liggen"></section>
   <p class="nudge" id="nudge" hidden></p>
   <ul class="tasks" id="tasks"></ul>
   <details class="donebox" id="doneBox"><summary id="doneSum">Afgerond</summary><button type="button" class="linkbtn clear" id="clearDone">Afgeronde taken verwijderen</button><ul class="tasks" id="doneList"></ul></details>
@@ -105,6 +108,8 @@
  <label for="animalSel">Dier</label><select id="animalSel"></select>
  <button class="btn ghost" id="soundBtn" type="button" aria-pressed="true">Geluid aan</button>
  <button class="btn ghost" id="calmBtn" type="button" aria-pressed="false">Rustige wei uit</button>
+ <button class="btn ghost" id="staleBtn" type="button" aria-pressed="true">Blijft liggen aan</button>
+ <button class="btn ghost" id="reviewBtn" type="button">Weekterugblik</button>
  <button class="btn ghost" id="exportBtn" type="button">Back-up downloaden</button>
  <label class="btn ghost" for="importFile">Back-up terugzetten</label><input type="file" id="importFile" accept="application/json,.json">
  <span id="who"></span>
@@ -130,6 +135,10 @@
   <div class="two">
    <label>Hoe lang duurt het?<select id="eEst"><option value="">Weet ik niet</option><option value="5">5 minuten</option><option value="15">15 minuten</option><option value="30">30 minuten</option><option value="60">1 uur</option><option value="120">2 uur of meer</option></select></label>
    <label>Lijst<select id="eList"></select></label>
+  </div>
+  <div class="two">
+   <label>Herhalen<select id="eRepeat"><option value="">Niet herhalen</option><option value="day">Elke dag</option><option value="weekdays">Elke werkdag</option><option value="week">Elke week</option><option value="month">Elke maand</option><option value="year">Elk jaar</option></select></label>
+   <label>Energie<select id="eEnergy"><option value="">Niet ingevuld</option><option value="low">Weinig energie</option><option value="high">Veel energie</option></select></label>
   </div>
   <div class="quick">
    <button class="btn ghost" type="button" id="eToday">Op mijn dag zetten</button>
@@ -179,8 +188,20 @@
  </div>
 </section>
 
+<!-- terugblik op de week -->
+<div class="sheet" id="review" hidden>
+ <form onsubmit="return false" class="rv">
+  <div class="rvani" id="rvAnimal"></div>
+  <h3>Jouw week</h3>
+  <p class="small" id="rvRange"></p>
+  <div id="rvBody"></div>
+  <label class="check"><input type="checkbox" id="rvAuto"> Elke zondag laten zien</label>
+  <div class="acts"><span class="sp"></span><button class="btn" type="button" id="rvClose">Fijn!</button></div>
+ </form>
+</div>
+
 <div id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn" type="button" hidden>Ongedaan maken</button></div>
 
-<script type="module" src="app.js?v=202612182237"></script>
+<script type="module" src="app.js?v=202612182243"></script>
 </body>
 </html>
