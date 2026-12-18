@@ -74,9 +74,16 @@ function showLogin() {
   $('#ghFields').hidden = !gh; $('#pbFields').hidden = gh;
   $('#localBtn').hidden = !gh;
   confirmNew = false; $('#loginBtn').textContent = 'Inloggen';
-  if (gh && !$('#ghRepo').value) $('#ghRepo').value = store.defaults?.repo || '';
+  // Persoonlijke link: ?repo=dieren-todo-simon&naam=simon vult de velden alvast in.
+  const q = new URLSearchParams(location.search);
+  let repo = (q.get('repo') || '').trim();
+  const owner = (store.defaults?.repo || '').split('/')[0];
+  if (repo && !repo.includes('/') && owner) repo = owner + '/' + repo;
+  if (gh && !$('#ghRepo').value) $('#ghRepo').value = repo || store.defaults?.repo || '';
+  if (gh && repo) $('#ghRepo').closest('details').open = true;
+  if (gh && q.get('naam') && !$('#ghName').value) $('#ghName').value = q.get('naam');
   $('#login').hidden = false;
-  setTimeout(() => (gh ? $('#ghName') : $('#loginEmail')).focus());
+  setTimeout(() => (gh ? ($('#ghName').value ? $('#ghToken') : $('#ghName')) : $('#loginEmail')).focus());
 }
 async function boot() {
   applyAnimal();

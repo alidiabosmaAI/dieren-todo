@@ -52,16 +52,19 @@ Bewaar de sleutel op een veilige plek, bijvoorbeeld in je wachtwoordbeheerder. D
 
 Op elk apparaat log je één keer in met dezelfde naam. Daarna onthoudt het apparaat dat. Wijzigingen worden binnen ongeveer een halve minuut op je andere apparaten zichtbaar, en meteen als je de app opent.
 
-### Meer mensen toevoegen
+### Meer mensen toevoegen: ieder een eigen repository en sleutel
 
-Zoveel mensen als je wilt kunnen de app gebruiken:
-1. Stuur ze de link naar de app.
-2. Geef ze de GitHub-sleutel. Doe dat persoonlijk, niet via een openbaar kanaal.
-3. Ze kiezen een **eigen naam** en krijgen zo een eigen takenlijst.
+Zo kan niemand de taken van een ander lezen, ook niet buiten de app om. Per persoon:
 
-Ze hebben zelf geen GitHub-account nodig. In de repository `dieren-todo-data` zie je in de map `data` voor iedere persoon een bestand.
+1. Maak een privé repository, bijvoorbeeld `dieren-todo-simon` (vink **Add a README file** aan).
+2. Maak een sleutel die alleen toegang heeft tot die repository, met **Contents: Read and write** (zie stap 3).
+3. Stuur een persoonlijke link en de sleutel:
+   `https://alidiabosmaai.github.io/dieren-todo/?repo=dieren-todo-simon&naam=simon`
+   De naam en de repository staan dan al ingevuld. Alleen de sleutel moet nog geplakt worden.
 
-Voor studenten kun je beter een aparte datarepository en een aparte sleutel maken. Dan kunnen zij jullie taken niet bekijken.
+Wie de standaardrepository `dieren-todo-data` gebruikt, heeft geen `repo=` in de link nodig.
+
+Niemand heeft een eigen GitHub-account nodig. Alle repositories en sleutels staan op jouw account, dus jij kunt alle taken zien.
 
 ### Eerst proberen zonder koppeling
 
