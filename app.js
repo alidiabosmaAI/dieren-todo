@@ -1,5 +1,5 @@
-import { ANIMALS } from './animals.js?v=202612182139';
-import { createStore, chooseLocal } from './store.js?v=202612182139';
+import { ANIMALS } from './animals.js?v=202612182142';
+import { createStore, chooseLocal } from './store.js?v=202612182142';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -455,6 +455,14 @@ function playSound() {
   if (S.stats.sound === false) return;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); A().sound(ac); } catch (e) { /* geen geluid */ }
 }
+function cheer() {
+  document.querySelectorAll('#meadow .cv').forEach((m, i) => {
+    clearTimeout(m._cheer);
+    m.classList.remove('pop'); void m.offsetWidth;
+    m.style.animationDelay = (i * .15) + 's'; m.classList.add('pop');
+    m._cheer = setTimeout(() => { m.classList.remove('pop'); m.style.animationDelay = ''; }, 3200 + i * 150);
+  });
+}
 function celebrate(from, xp, bonus, newFriend = -1) {
   playSound();
   const r = from?.getBoundingClientRect();
@@ -466,7 +474,8 @@ function celebrate(from, xp, bonus, newFriend = -1) {
     const c = document.createElement('div'); c.className = 'fly cv'; c.style.left = x + 'px'; c.style.top = (y - 30) + 'px'; c.innerHTML = A().draw(newFriend, 'party');
     document.body.append(c); setTimeout(() => c.remove(), 1900);
   }
-  setTimeout(() => { const m = $('#meadow .cv'); if (m) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }, 350);
+  // Alle dieren in de wei springen even mee, één voor één.
+  setTimeout(() => cheer(), 350);
 }
 // Subtaak af: het dier krijgt een snoepje (wortel, mango of aardbei).
 function snackSound() {
