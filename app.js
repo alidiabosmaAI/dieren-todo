@@ -1,6 +1,6 @@
-import { ANIMALS } from './animals.js?v=202612182243';
-import { megaFeest } from './feest.js?v=202612182243';
-import { createStore, chooseLocal } from './store.js?v=202612182243';
+import { ANIMALS } from './animals.js?v=202612182245';
+import { megaFeest } from './feest.js?v=202612182245';
+import { createStore, chooseLocal } from './store.js?v=202612182245';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -293,8 +293,7 @@ function renderStats() {
   $('#soundBtn').setAttribute('aria-pressed', String(st.sound !== false));
   $('#calmBtn').textContent = st.calm ? 'Rustige wei aan' : 'Rustige wei uit';
   $('#calmBtn').setAttribute('aria-pressed', String(!!st.calm));
-  $('#staleBtn').textContent = st.stale === false ? 'Blijft liggen uit' : 'Blijft liggen aan';
-  $('#staleBtn').setAttribute('aria-pressed', String(st.stale !== false));
+  $('#staleSel').value = staleFreq();
   const tot = st.total || 0;
   renderMiles();
 }
@@ -1041,6 +1040,16 @@ addEventListener('keydown', e => {
 
 /* ---------- blijft liggen: oude taken met een lage prioriteit ---------- */
 const STALE_DAYS = 21;
+const STALE_GAP = { day: 1, week: 7, '2weeks': 14, month: 30 };
+const STALE_AGAIN = { day: 'morgen', week: 'over een week', '2weeks': 'over 2 weken', month: 'over een maand' };
+const staleFreq = () => S.stats.staleFreq || (S.stats.stale === false ? 'off' : 'day');
+// Mag het blok vandaag verschijnen? Dat hangt af van hoe vaak je het wilt zien.
+function staleDue() {
+  const f = staleFreq(), st = S.stats;
+  if (f === 'off' || !STALE_GAP[f] || st.staleHidden === today()) return false;
+  if (f === 'day' || st.staleShown === today()) return true;
+  return !st.staleShown || addDays(st.staleShown, STALE_GAP[f]) <= today();
+}
 function staleTasks() {
   const now = Date.now();
   return S.tasks.filter(t => !t.done && +t.prio >= 3 && t.created && now - t.created >= STALE_DAYS * 864e5
@@ -1054,8 +1063,9 @@ function ageLabel(ms) {
 }
 function renderStale() {
   const box = $('#stale');
-  const list = ready && view === 'all' && !q.trim() && S.stats.stale !== false ? staleTasks() : [];
+  const list = ready && view === 'all' && !q.trim() && staleDue() ? staleTasks() : [];
   if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
+  if (S.stats.staleShown !== today()) { S.stats = { ...S.stats, staleShown: today() }; saveStats(); }
   box.hidden = false;
   box.innerHTML = `<div class="sthead"><b>Blijft al even liggen</b><button type="button" class="linkbtn" data-st="hide">Verbergen</button></div>
   <p>Zin om er eentje op te pakken? Een kleine stap is ook goed. Of laat hem los: weggooien mag ook.</p>
@@ -1066,14 +1076,18 @@ function renderStale() {
 $('#stale').addEventListener('click', e => {
   const b = e.target.closest('[data-st]'); if (!b || !ready) return;
   const act = b.dataset.st;
-  if (act === 'hide') { S.stats = { ...S.stats, stale: false }; saveStats(); render(); toast('Verborgen. Onderaan zet je "Blijft liggen" weer aan.'); return; }
+  if (act === 'hide') { S.stats = { ...S.stats, staleHidden: today() }; saveStats(); render(); toast(`Verborgen tot ${STALE_AGAIN[staleFreq()] || 'later'}. Onderaan stel je bij "Blijft liggen" in hoe vaak je dit ziet.`); return; }
   const id = b.closest('li')?.dataset.id, t = S.tasks.find(x => x.id === id); if (!t) return;
   if (act === 'edit') openEdit(id);
   else if (act === 'pick') togglePick(t);
   else if (act === 'later') { t.snooze = addDays(today(), 14); saveTask(t); render(); toast('Prima. Over 2 weken vraag ik het nog een keer.', () => { t.snooze = null; saveTask(t); render(); }); }
   else if (act === 'drop') removeTask(id);
 });
-$('#staleBtn').addEventListener('click', () => { if (!ready) return; S.stats = { ...S.stats, stale: S.stats.stale === false }; saveStats(); render(); });
+$('#staleSel').addEventListener('change', e => {
+  if (!ready) return; const v = e.target.value;
+  S.stats = { ...S.stats, staleFreq: v, stale: v !== 'off', staleShown: null, staleHidden: null }; saveStats(); render();
+  toast(v === 'off' ? '"Blijft liggen" staat uit' : `Je ziet "Blijft liggen" ${$('#staleSel').selectedOptions[0].textContent.toLowerCase()}`);
+});
 
 /* ---------- terugblik op de week ---------- */
 const DAYNAME = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];

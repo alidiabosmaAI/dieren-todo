@@ -13,7 +13,7 @@ Daarnaast zijn er rustige hulpmiddelen om je taken bij te houden: snel invoeren 
 - **Herhalende taken:** kies bij een taak "Herhalen" (elke dag, werkdag, week, maand of jaar), of typ bijvoorbeeld `elke week` of `elke maandag`. Rond je de taak af, dan komt hij terug op de volgende datum.
 - **Weinig energie:** geef een taak het label "weinig energie" (of typ `weinig energie`). Kies bij het sorteren "Ik heb weinig energie" om alleen die taken te zien.
 - **Weekterugblik:** op zondag (of maandag, als je zondag niet keek) laten je dieren zien wat je die week hebt gedaan. Je opent hem ook onderaan met "Weekterugblik". Zet hem uit in de terugblik zelf.
-- **Blijft al even liggen:** in "Alle taken" zie je taken met prioriteit 3 of 4 die al 3 weken of langer openstaan, met de vraag of je er een wilt oppakken. Kies "Op mijn dag", "Later" (2 weken niet vragen) of "Weg ermee". Onderaan zet je dit blok aan of uit.
+- **Blijft al even liggen:** in "Alle taken" zie je taken met prioriteit 3 of 4 die al 3 weken of langer openstaan, met de vraag of je er een wilt oppakken. Kies "Op mijn dag", "Later" (2 weken niet vragen) of "Weg ermee". Onderaan kies je bij "Blijft liggen" hoe vaak je dit blok ziet: elke dag, 1 keer per week, per 2 weken, per maand, of uit. Met "Verbergen" zie je het pas de volgende keer weer.
 
 ## Gratis gebruiken met GitHub
 
