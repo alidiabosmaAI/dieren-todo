@@ -1,5 +1,6 @@
-import { ANIMALS } from './animals.js?v=202612182142';
-import { createStore, chooseLocal } from './store.js?v=202612182142';
+import { ANIMALS } from './animals.js?v=202612182147';
+import { megaFeest } from './feest.js?v=202612182147';
+import { createStore, chooseLocal } from './store.js?v=202612182147';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -64,6 +65,7 @@ const addXp = n => {
 function checkReady() {
   if (!ready && got.t && got.l && got.s) ready = true;
   render();
+  if (ready && !Array.isArray(S.stats.earned)) checkMiles();
 }
 function syncText(state) {
   const m = store?.mode;
@@ -266,8 +268,56 @@ function renderStats() {
   $('#calmBtn').textContent = st.calm ? 'Rustige wei aan' : 'Rustige wei uit';
   $('#calmBtn').setAttribute('aria-pressed', String(!!st.calm));
   const tot = st.total || 0;
-  const B = [['Eerste taak', tot >= 1], ['10 taken', tot >= 10], ['50 taken', tot >= 50], ['100 taken', tot >= 100], ['3 dagen op rij', sk >= 3], ['Week vol', sk >= 7], ['Dagdoel gehaald', (st.goalDays || 0) >= 1], ['Niveau 5', L >= 5]];
-  $('#badges').innerHTML = B.map(([t, ok]) => `<span class="badge${ok ? ' ok' : ''}" title="${ok ? 'Behaald' : 'Nog niet behaald'}">${t}</span>`).join('');
+  renderMiles();
+}
+/* ---------- mijlpalen ---------- */
+const MILES = [
+  ...[1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000].map(n => ({ id: 't' + n, n, label: n === 1 ? 'Eerste taak' : `${n} taken`, of: st => st.total || 0, unit: 'taken' })),
+  ...[5, 10, 20, 30, 50].map(n => ({ id: 'd' + n, n, label: `${n} taken op één dag`, of: () => todayCount(), unit: 'taken vandaag' })),
+  ...[10, 50, 100, 250, 500].map(n => ({ id: 'st' + n, n, label: `${n} subtaken`, of: st => st.stepsDone || 0, unit: 'subtaken' })),
+  ...[3, 7, 14, 30, 60, 100].map(n => ({ id: 's' + n, n, label: n === 7 ? 'Week vol' : `${n} dagen op rij`, of: () => streak(), unit: 'dagen op rij' })),
+  ...[1, 5, 10, 25, 50, 100].map(n => ({ id: 'g' + n, n, label: n === 1 ? 'Dagdoel gehaald' : `${n}× dagdoel`, of: st => st.goalDays || 0, unit: 'keer dagdoel' })),
+  ...[2, 3, 5].map(n => ({ id: 'r' + n, n, label: `${n} rondes op één dag`, of: st => roundNo(st), unit: 'rondes vandaag' })),
+  ...[5, 10, 15, 20, 30].map(n => ({ id: 'l' + n, n, label: `Niveau ${n}`, of: st => level(st.xp || 0), unit: 'niveau' })),
+];
+const earnedNow = st => MILES.filter(m => m.of(st) >= m.n).map(m => m.id);
+let showAllMiles = false, feestQueue = [], feestBusy = false;
+function checkMiles() {
+  if (!ready) return;
+  const st = S.stats, now = earnedNow(st);
+  if (!Array.isArray(st.earned)) { S.stats = { ...st, earned: now }; saveStats(); return; }   // eerste keer: niets inhalen
+  const fresh = now.filter(id => !st.earned.includes(id));
+  if (!fresh.length) return;
+  S.stats = { ...st, earned: [...st.earned, ...fresh] }; saveStats(); renderMiles();
+  // Meerdere mijlpalen tegelijk? Dan één feest voor de grootste, met de rest erbij genoemd.
+  const ms = fresh.map(id => MILES.find(m => m.id === id)), main = ms[ms.length - 1];
+  const others = ms.slice(0, -1).map(m => m.label);
+  feestQueue.push({ ...main, text: others.length ? `Ook gehaald: ${others.join(', ')}` : null });
+  if (!feestBusy) setTimeout(nextFeest, 1200);
+}
+function nextFeest() {
+  const m = feestQueue.shift(); if (!m) { feestBusy = false; return; }
+  feestBusy = true; showFeest(m, nextFeest);
+}
+function showFeest(m, onClose) {
+  let snd = null;
+  if (S.stats.sound !== false) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); snd = ac; } catch (e) { /* geen geluid */ } }
+  megaFeest({ title: m.label + '!', text: m.text || null, animal: A(), sound: snd, onClose });
+}
+function renderMiles() {
+  const st = S.stats, have = new Set(Array.isArray(st.earned) ? st.earned : earnedNow(st));
+  const got = MILES.filter(m => have.has(m.id));
+  // Per soort de eerstvolgende mijlpaal die nog niet gehaald is.
+  const next = []; const seen = new Set();
+  for (const m of MILES) if (!have.has(m.id) && !seen.has(m.unit)) { seen.add(m.unit); next.push(m); }
+  next.sort((a, b) => (a.n - a.of(st)) / a.n - (b.n - b.of(st)) / b.n);
+  const nm = next[0];
+  $('#nextMile').textContent = nm ? `Volgende mijlpaal: ${nm.label} (nog ${Math.max(1, nm.n - nm.of(st))})` : 'Alle mijlpalen gehaald!';
+  const list = showAllMiles ? MILES : [...got, ...next.slice(0, 3)];
+  $('#badges').innerHTML = list.map(m => have.has(m.id)
+    ? `<button type="button" class="badge ok" data-mile="${m.id}" title="Tik om het feest nog een keer te zien">${esc(m.label)}</button>`
+    : `<span class="badge" title="Nog ${Math.max(1, m.n - m.of(st))} te gaan">${esc(m.label)}</span>`).join('');
+  $('#allMiles').textContent = showAllMiles ? 'Minder tonen' : `Alle mijlpalen (${got.length} van ${MILES.length})`;
 }
 function moodOf() { const n = roundCount(), g = S.stats.goal || 5; return n === 0 ? 'sleep' : n >= g ? 'party' : n >= g / 2 ? 'happy' : 'ok'; }
 function renderMeadow() {
@@ -400,6 +450,7 @@ function toggleDone(id, from) {
     Object.assign(t, { done: false, doneAt: null, xp: 0 }); S.stats = st;
   }
   saveTask(t); saveStats();
+  checkMiles();
   const li = from?.closest('.task');
   if (li && t.done) { li.classList.add('leaving'); setTimeout(render, 330); } else render();
 }
@@ -424,7 +475,9 @@ function removeTask(id) {
 function toggleStep(t, sid, from) {
   const s = (t.steps || []).find(x => x.id === sid); if (!s) return;
   s.done = !s.done;
+  S.stats = { ...S.stats, stepsDone: Math.max(0, (S.stats.stepsDone || 0) + (s.done ? 1 : -1)) };
   addXp(s.done ? STEP_XP : -STEP_XP);
+  checkMiles();
   saveTask(t);
   if (s.done) feed(from);
 }
@@ -824,11 +877,14 @@ $('#nudge').addEventListener('click', e => {
   for (const t of late) { if (b.dataset.late === 'today') t.due = today(); else toTomorrow(t); saveTask(t); }
   render(); toast(b.dataset.late === 'today' ? 'Staan op vandaag' : 'Staan op morgen');
 });
+$('#badges').addEventListener('click', e => { const id = e.target.closest('[data-mile]')?.dataset.mile; const m = MILES.find(x => x.id === id); if (m && !feestBusy) { feestBusy = true; showFeest(m, () => { feestBusy = false; }); } });
+$('#allMiles').addEventListener('click', () => { showAllMiles = !showAllMiles; renderMiles(); });
 $('#newRound').addEventListener('click', () => {
   if (!ready) return;
   const old = { roundDay: S.stats.roundDay, roundBase: S.stats.roundBase, roundNo: S.stats.roundNo };
   S.stats = { ...S.stats, roundDay: today(), roundBase: todayCount(), roundNo: roundNo() + 1 };
   saveStats(); lastMeadow = ''; render();
+  checkMiles();
   toast(`Ronde ${roundNo()} begint`, () => { S.stats = { ...S.stats, ...old }; saveStats(); lastMeadow = ''; render(); });
 });
 $('#goalSel').addEventListener('change', e => { if (!ready) return; S.stats = { ...S.stats, goal: +e.target.value }; saveStats(); lastMeadow = ''; render(); });

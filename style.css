@@ -47,7 +47,8 @@ button{cursor:pointer}
 .nums b{display:block;font:800 26px/1.1 "Baloo 2",sans-serif;color:var(--ink)}
 .nums div{background:var(--soft);border-radius:14px;padding:8px 4px;font-size:13px;font-weight:700;color:var(--muted)}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
-.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--muted);opacity:.55}
+.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--muted);opacity:.55;border:0;font-family:inherit}
+button.badge{cursor:pointer}
 .badge.ok{background:var(--acc);color:#fff;opacity:1}
 .mini{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);font-weight:700;flex-wrap:wrap}
 .mini select,.mini button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 8px;min-height:36px}
@@ -144,7 +145,7 @@ details.donebox summary{cursor:pointer;font-weight:800;padding:8px 4px;min-heigh
  .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
  .tools input,.tools select{grid-column:1/-1}
  .nums b{font-size:22px}
- .badges{display:none}
+ .badges{gap:4px}.badge{font-size:12px;padding:2px 8px}
  .stats{gap:10px;padding:14px}
  .stats{border-radius:20px;margin-bottom:14px}
  .grass{top:-10px}
@@ -342,3 +343,30 @@ body.lsortmode .lists .li.lifting{animation:none}
 .cv.wake{animation:wake .6s ease-out!important}
 @keyframes wake{0%{transform:translateY(0)}35%{transform:translateY(-12px) scale(1.04)}100%{transform:translateY(0)}}
 .yum.wakeup{font-size:18px;padding:0 10px;animation:yum .9s ease-out both}
+.miles{display:grid;gap:6px}
+.nextmile{margin:0;font-size:14px;font-weight:800;color:var(--ink)}
+#allMiles{justify-self:start;color:var(--muted);font-size:13px;min-height:32px;padding:2px 4px}
+
+/* groot feest */
+.mega{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 30%,#2b1a55 0%,#120b26 70%);display:grid;grid-template-rows:minmax(0,1fr) auto;animation:megain .4s ease-out}
+.mega.out{animation:megaout .45s ease-in forwards}
+@keyframes megain{from{opacity:0}}
+@keyframes megaout{to{opacity:0}}
+.mega .sky{position:absolute;left:0;top:0;width:100%;height:62%}
+.mega .card{position:relative;align-self:center;justify-self:center;text-align:center;color:#fff;padding:20px 24px;z-index:2;animation:cardin .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cardin{from{transform:scale(.3);opacity:0}}
+.mega .medal{width:84px;height:84px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:50px;color:#fff;background:radial-gradient(circle at 35% 30%,#ffe58a,#f5a623 60%,#c97a00);box-shadow:0 0 0 6px #ff5c8a,0 0 40px #ffd23f;animation:medal 1.6s ease-in-out infinite}
+@keyframes medal{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+.mega h2{font:800 clamp(34px,7vw,64px)/1.05 "Baloo 2",sans-serif;margin:6px 0;text-shadow:0 4px 0 #ff5c8a}
+.mega p{font-size:20px;font-weight:800;margin:0 0 14px}
+.mega .card .btn{font-size:20px;padding:10px 28px}
+.mega .stage2{position:relative;height:clamp(140px,24vh,230px);overflow:visible}
+.mega .herd{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:flex-end;gap:1vw;padding:0 8px}
+.mega .floor{position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--ground);border-radius:50% 50% 0 0/24px 24px 0 0}
+.mega .joy{flex:0 1 clamp(70px,14vw,170px);min-width:0;transform-origin:50% 100%;animation:joy 1.1s ease-in-out infinite;animation-delay:var(--d)}
+.mega .joy svg{display:block;width:100%;height:auto}
+.mega .joy:nth-child(3n){animation-name:joyspin;animation-duration:1.6s}
+@keyframes joy{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.12,.86)}45%{transform:translateY(-60px) rotate(calc(var(--r) * 14deg)) scale(.95,1.08)}70%{transform:translateY(0) scale(1.1,.9)}85%{transform:translateY(-14px)}}
+@keyframes joyspin{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(4px) scale(1.1,.88)}55%{transform:translateY(-70px) rotate(calc(var(--r) * 360deg))}80%{transform:translateY(0) scale(1.08,.92)}}
+.joyfx{position:absolute;bottom:60px;pointer-events:none;animation:joyfx 2.2s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.3)}
+@keyframes joyfx{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translateY(-200px) scale(1.2) rotate(20deg);opacity:0}}
