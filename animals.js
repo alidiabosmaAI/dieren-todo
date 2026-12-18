@@ -129,7 +129,7 @@ function panda(i, mood) {
   <rect x="20" y="54" width="15" height="22" rx="7" fill="${k}"/><rect x="62" y="54" width="15" height="22" rx="7" fill="${k}"/>
   <ellipse cx="52" cy="47" rx="38" ry="26" fill="${w}"/>
   <path d="M62 18h16l-2 62H58z" fill="${k}" clip-path="url(#${id})"/>
-  <circle cx="15" cy="40" r="5" fill="${w}"/>
+  <circle class="tail" cx="15" cy="40" r="5" fill="${w}"/>
   <rect x="34" y="58" width="15" height="20" rx="7" fill="${k}"/><rect x="72" y="58" width="15" height="20" rx="7" fill="${k}"/>
   <g class="ear"><circle cx="81" cy="19" r="7.5" fill="${k}"/><circle cx="103" cy="17" r="7.5" fill="${k}"/></g>
   <circle cx="94" cy="36" r="20" fill="${w}"/>
